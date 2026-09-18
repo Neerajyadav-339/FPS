@@ -1,8 +1,16 @@
+using Unity.VisualScripting;
 using UnityEngine;
 
 public class PlayerCamaraControll : MonoBehaviour
 {
     private InputSystem_Actions playerCamaraControlles;
+    public float mouseSensitivity = 100f;
+    public float heightCamara = 5f;    
+    public float distanceCamara = 2f;
+    public Transform player;
+    public float xRotation = 0f;
+    public float yRotation = 0f;
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Awake()
     {
@@ -13,17 +21,27 @@ public class PlayerCamaraControll : MonoBehaviour
     {
         playerCamaraControlles.Enable();
     }
-    void Update()
+    public void OnDisable()
+    {
+        playerCamaraControlles.Disable();
+    }
+    void LateUpdate()
     {
         LookMovement();
     }
     public void LookMovement()
     {
         Vector2 lookInput = playerCamaraControlles.Player.Look.ReadValue<Vector2>();
-        float mouseX = lookInput.x;
-        float mouseY = lookInput.y;
-        transform.Rotate(Vector3.up * mouseX * Time.deltaTime);
-        transform.Rotate(Vector3.left * mouseY * Time.deltaTime);
+        float mouseX = lookInput.x * mouseSensitivity * Time.deltaTime;
+        float mouseY = lookInput.y * mouseSensitivity * Time.deltaTime;
+        player.Rotate(Vector3.up * mouseX);
 
+        xRotation -= mouseY;
+        
+        xRotation = Mathf.Clamp(xRotation, -40f, 60f);
+
+        transform.localRotation = Quaternion.Euler(xRotation, 0f, 0f);
+
+        transform.localPosition = new Vector3(0f, heightCamara, -distanceCamara);
     }
 }

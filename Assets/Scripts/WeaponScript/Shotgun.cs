@@ -7,6 +7,10 @@ public class Shotgun : Weapons
     {
         base.Start();
         // Additional initialization for Shotgun if needed
+        Damage = 50; // damage per shot
+        FireRate = 1.0f; // interval between each shot
+        MagazineSize = 5; // number of bullets in a magazine
+        Reload();// overrided reload
     }
 
     protected override void Update()
@@ -25,6 +29,8 @@ public class Shotgun : Weapons
         base.Reload();
         // Additional reload logic for Shotgun if needed
         Debug.Log("Shotgun reloaded!");
+        ReloadSpeed = 3.5f; // time taken to reload the Shotgun
+
     }
 }
    

@@ -1,8 +1,11 @@
+using System.Collections;
 using UnityEngine;
 
 public class AssaultRifle : Weapons
 {
     public GameObject bulletPrefab; // Prefab of the bullet to instantiate
+    public InputSystem_Actions arControlls;
+    [SerializeField] private bool isReloading = false;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
 
@@ -14,23 +17,70 @@ public class AssaultRifle : Weapons
         Damage = 25; // damage per shor 
         FireRate = 0.2f;// interval between each shot
         MagazineSize = 40; // number of bullets in a magazine
+        CurrentAmmo = MagazineSize; // initialize current ammo
+        ReloadSpeed = 2.5f; // time taken to reload the assolt rifel
+
+
+
     }
     protected override void Update()
     {
         base.Update();
         // Additional update logic for AssaultRifle if needed
-        Reload();// overrided reload
+        if ((arControlls.Player.Reload.triggered || CurrentAmmo <= 0) && !isReloading)
+        {
+            Reload();
+        }
+
+
+    }
+    private void Awake()
+    {
+        arControlls = new InputSystem_Actions();
+    }
+    private void OnEnable()
+    {
+        arControlls.Enable();
+        Debug.Log(arControlls.Player.Reload);
+    }
+    private void OnDisable()
+    {
+        arControlls.Disable();
+    }
+    IEnumerator enumerator()
+    {
+        yield return new WaitForSeconds(FireRate);
+
+       
+    }
+    IEnumerator reloadEnumerator()
+    {
+        yield return new WaitForSeconds(ReloadSpeed);
+
+        if (CurrentAmmo < MagazineSize)
+        {
+            CurrentAmmo = MagazineSize; // refill the magazine
+        }
+      
+        // Additional reload logic for AssaultRifle if needed
+        Debug.Log("Assault Rifle reloaded!");
+        isReloading = false;
     }
     public override void Shoot()
     {
-        // Will Implementing the shooting logic for the assault rifle here
-        Debug.Log("Assault Rifle fired!");
+        if (arControlls.Player.Attack.IsPressed() &&CurrentAmmo > 0)
+        {     
+            Instantiate(bulletPrefab, transform.position, bulletPrefab.transform.rotation);//spanwn the bullet
+            CurrentAmmo--;//decrease bullet 
+        }
+        // Debug.Log("Assault Rifle fired!");
     }
     public override void Reload()
     {
         base.Reload();
-        // Additional reload logic for AssaultRifle if needed
-        Debug.Log("Assault Rifle reloaded!");
-        ReloadSpeed = 2.5f; // time taken to reload the assolt rifel
+        StartCoroutine(reloadEnumerator());
+        isReloading = true;
+
+
     }
 }

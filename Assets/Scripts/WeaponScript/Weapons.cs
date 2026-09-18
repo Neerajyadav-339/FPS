@@ -7,8 +7,7 @@ public abstract class Weapons : MonoBehaviour
     [SerializeField] private float fireRate;
     [SerializeField] private int magazineSize;
     [SerializeField] private float reloadSpeed;
-
-
+    [SerializeField] private int currentAmmo;
 
 
     [SerializeField] private bool isFriendly;// will just push back the friendly player/NPCs and not deal demage to them
@@ -39,7 +38,11 @@ public abstract class Weapons : MonoBehaviour
         get { return reloadSpeed; }
         set { reloadSpeed = value; }
     }
-
+    public int CurrentAmmo
+    {
+        get { return currentAmmo; }
+        set { currentAmmo = value; }
+    }
     public abstract void Shoot();
 
     public virtual void Reload()

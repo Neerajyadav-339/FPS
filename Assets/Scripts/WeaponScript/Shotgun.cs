@@ -10,13 +10,17 @@ public class Shotgun : Weapons
         Damage = 50; // damage per shot
         FireRate = 1.0f; // interval between each shot
         MagazineSize = 5; // number of bullets in a magazine
-        Reload();// overrided reload
     }
 
     protected override void Update()
     {
         base.Update();
         // Additional update logic for Shotgun if needed
+        if(Input.GetKeyDown(KeyCode.R))
+        {
+            Reload();
+        }
+
     }
 
     public override void Shoot()

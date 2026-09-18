@@ -9,7 +9,6 @@ public class SMG : Weapons
         Damage = 15; // damage per shot
         FireRate = 0.1f; // interval between each shot
         MagazineSize = 30; // number of bullets in a magazine
-        Reload();// overrided reload
     }
 
     // Update is called once per frame
@@ -17,6 +16,10 @@ public class SMG : Weapons
     {
         base.Update();
         // Additional update logic for SMG if needed
+        if(Input.GetKeyDown(KeyCode.R))
+        {
+            Reload();
+        }
     }
 
     public override void Shoot()

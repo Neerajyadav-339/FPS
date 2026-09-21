@@ -58,8 +58,8 @@ public class PlayerMovementScript : MonoBehaviour
         Vector2 playerInput = playerControlles.Player.Move.ReadValue<Vector2>();
         float horizontalInput = playerInput.x;
         float verticalInput = playerInput.y;
-        Vector3 moveDirection = transform.forward * verticalInput;
-        transform.Translate(moveDirection * moveSpeed * Time.deltaTime, Space.World);
+        Vector3 playermoveDirection = transform.forward * verticalInput;
+        transform.Translate(playermoveDirection * moveSpeed * Time.deltaTime, Space.World);
         transform.Rotate(new Vector3(0f, horizontalInput, 0f));
         playerAnimection.SetFloat("Speed_f", playerInput.magnitude);
         playerAnimection.SetBool("Static_b",false);

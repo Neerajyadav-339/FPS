@@ -6,6 +6,7 @@ public class AssaultRifle : Weapons
     public GameObject bulletPrefab; // Prefab of the bullet to instantiate
     public InputSystem_Actions arControlls;
     [SerializeField] private bool isReloading = false;
+    [SerializeField] private bool isShooting = false;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
 
@@ -15,7 +16,7 @@ public class AssaultRifle : Weapons
         base.Start();
         // Additional initialization for AssaultRifle if needed
         Damage = 25; // damage per shor 
-        FireRate = 0.2f;// interval between each shot
+        FireRate = 0.05f;// interval between each shot
         MagazineSize = 40; // number of bullets in a magazine
         CurrentAmmo = MagazineSize; // initialize current ammo
         ReloadSpeed = 2.5f; // time taken to reload the assolt rifel
@@ -27,6 +28,11 @@ public class AssaultRifle : Weapons
     {
         base.Update();
         // Additional update logic for AssaultRifle if needed
+      
+       if (!isShooting && arControlls.Player.Attack.IsPressed())
+        {
+            Shoot();
+        }
         if ((arControlls.Player.Reload.triggered || CurrentAmmo <= 0) && !isReloading)
         {
             Reload();
@@ -47,32 +53,15 @@ public class AssaultRifle : Weapons
     {
         arControlls.Disable();
     }
-    IEnumerator enumerator()
-    {
-        yield return new WaitForSeconds(FireRate);
-
-       
-    }
-    IEnumerator reloadEnumerator()
-    {
-        yield return new WaitForSeconds(ReloadSpeed);
-
-        if (CurrentAmmo < MagazineSize)
-        {
-            CurrentAmmo = MagazineSize; // refill the magazine
-        }
-      
-        // Additional reload logic for AssaultRifle if needed
-        Debug.Log("Assault Rifle reloaded!");
-        isReloading = false;
-    }
+  
     public override void Shoot()
     {
-        if (arControlls.Player.Attack.IsPressed() &&CurrentAmmo > 0)
-        {     
-            Instantiate(bulletPrefab, transform.position, bulletPrefab.transform.rotation);//spanwn the bullet
-            CurrentAmmo--;//decrease bullet 
-        }
+       
+      
+            StartCoroutine(enumerator());
+            isShooting = true;
+        
+        
         // Debug.Log("Assault Rifle fired!");
     }
     public override void Reload()
@@ -81,6 +70,31 @@ public class AssaultRifle : Weapons
         StartCoroutine(reloadEnumerator());
         isReloading = true;
 
+
+    }
+
+    IEnumerator reloadEnumerator()
+    {
+        yield return new WaitForSeconds(ReloadSpeed);
+
+        if (CurrentAmmo < MagazineSize)
+        {
+            CurrentAmmo = MagazineSize; // refill the magazine
+        }
+
+        // Additional reload logic for AssaultRifle if needed
+        Debug.Log("Assault Rifle reloaded!");
+        isReloading = false;
+    }
+    IEnumerator enumerator()
+    {
+        yield return new WaitForSeconds(FireRate);
+        if (CurrentAmmo > 0)
+        {
+            Instantiate(bulletPrefab, transform.position, transform.rotation  * Quaternion.Euler(0,180,0));//spanwn the bullet
+            CurrentAmmo--;
+        }
+        isShooting = false;
 
     }
 }

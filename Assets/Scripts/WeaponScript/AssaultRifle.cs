@@ -7,6 +7,7 @@ public class AssaultRifle : Weapons
     public InputSystem_Actions arControlls;
     [SerializeField] private bool isReloading = false;
     [SerializeField] private bool isShooting = false;
+    [SerializeField] private Transform bulletFirePos; // Reference to the instantiated bullet
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
 
@@ -16,7 +17,7 @@ public class AssaultRifle : Weapons
         base.Start();
         // Additional initialization for AssaultRifle if needed
         Damage = 25; // damage per shor 
-        FireRate = 0.05f;// interval between each shot
+        FireRate = 0.1f;// interval between each shot
         MagazineSize = 40; // number of bullets in a magazine
         CurrentAmmo = MagazineSize; // initialize current ammo
         ReloadSpeed = 2.5f; // time taken to reload the assolt rifel
@@ -91,7 +92,7 @@ public class AssaultRifle : Weapons
         yield return new WaitForSeconds(FireRate);
         if (CurrentAmmo > 0)
         {
-            Instantiate(bulletPrefab, transform.position, transform.rotation  * Quaternion.Euler(0,180,0));//spanwn the bullet
+            Instantiate(bulletPrefab, bulletFirePos.position, transform.rotation  * Quaternion.Euler(0,180,0));//spanwn the bullet
             CurrentAmmo--;
         }
         isShooting = false;

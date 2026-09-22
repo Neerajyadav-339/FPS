@@ -48,7 +48,7 @@ public abstract class Weapons : MonoBehaviour
     public virtual void Reload()
     {
         // to reload weapon and name 
-        weaponName = "Reloading" + weaponName;
+      
         
     }
     protected virtual void Start()

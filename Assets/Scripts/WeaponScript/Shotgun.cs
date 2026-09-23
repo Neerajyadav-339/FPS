@@ -2,6 +2,10 @@ using UnityEngine;
 
 public class Shotgun : Weapons
 {
+    [SerializeField] private GameObject shotgunShall;
+    [SerializeField] private GameObject shotgunPellet;
+    [SerializeField] private float pelletPosx;
+    [SerializeField] private float pelletPosy;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     protected override void Start()
     {

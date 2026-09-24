@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 public class ShotgunAmmo : MonoBehaviour
@@ -11,13 +12,17 @@ public class ShotgunAmmo : MonoBehaviour
     [SerializeField] private float shellSpeed;
     [SerializeField] private float pelletForce;
     [SerializeField] private Rigidbody pelletRB;
+    [SerializeField] private Rigidbody shellRB;
+    [SerializeField] private float shellLifeSP = 5.0f;
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        pelletRB=GetComponent<Rigidbody>(); 
+        
 
         if (ammoPart == Ammoparts.Shell)
         {
+            StartCoroutine(ShellDestroy());
             AmmoShell();
         }
         else if (ammoPart == Ammoparts.Pellet)
@@ -42,12 +47,20 @@ public class ShotgunAmmo : MonoBehaviour
     }
     public void AmmoShell()
     {
-
-        transform.Rotate(Vector3.left * shellSpeed * Time.deltaTime);
+       
+        shellRB.AddForce(transform.right * shellSpeed * Time.deltaTime,ForceMode.Impulse);
+        transform.Rotate(Vector3.up * shellSpeed * Time.deltaTime);
     }
     public void AmmoPellet()
     {
 
-      pelletRB.AddForce(Vector3.forward * pelletForce , ForceMode.Impulse);  
+      pelletRB.AddForce(-transform.forward * pelletForce ,ForceMode.Impulse);
+       
+    }
+    IEnumerator ShellDestroy()
+    {
+        yield return new WaitForSeconds(shellLifeSP);
+        Destroy(gameObject);
+
     }
 }

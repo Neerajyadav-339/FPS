@@ -30,11 +30,11 @@ public class AssaultRifle : Weapons
         base.Update();
         // Additional update logic for AssaultRifle if needed
       
-       if (!isShooting && arControlls.Player.Attack.IsPressed())
+       if ((!isShooting && arControlls.Player.Attack.IsPressed()) && CurrentAmmo > 0)
         {
             Shoot();
         }
-        if ((arControlls.Player.Reload.triggered || CurrentAmmo <= 0) && !isReloading)
+        if ((arControlls.Player.Reload.triggered || CurrentAmmo == 0) && !isReloading)
         {
             Reload();
         }

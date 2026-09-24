@@ -54,11 +54,7 @@ public abstract class Weapons : MonoBehaviour
     protected virtual void Start()
     {
         // to initialize the weapon status
-        if (magazineSize==0/* Press R to  reload will add leter*/)
-        { 
-            Reload(); 
-            Debug.Log("to check if the weapon is reloaded or not");
-        }
+        
     }
     protected virtual void Update()
     {

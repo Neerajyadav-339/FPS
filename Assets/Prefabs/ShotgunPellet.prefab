@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 3755858551839416731}
   - component: {fileID: 6260284609525827405}
   - component: {fileID: 7606157007577524518}
-  - component: {fileID: 3339904768712832722}
+  - component: {fileID: 185085758959736103}
   m_Layer: 0
   m_Name: pellet (3)
   m_TagString: Untagged
@@ -113,7 +113,7 @@ SphereCollider:
   serializedVersion: 3
   m_Radius: 0.5
   m_Center: {x: 0, y: 0, z: 0}
---- !u!54 &3339904768712832722
+--- !u!54 &185085758959736103
 Rigidbody:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -152,7 +152,7 @@ GameObject:
   - component: {fileID: 5321048681103102775}
   - component: {fileID: 5236002842570102522}
   - component: {fileID: 4313059536010800486}
-  - component: {fileID: 5370589235120959443}
+  - component: {fileID: 6564435037281308897}
   m_Layer: 0
   m_Name: pellet (6)
   m_TagString: Untagged
@@ -253,7 +253,7 @@ SphereCollider:
   serializedVersion: 3
   m_Radius: 0.5
   m_Center: {x: 0, y: 0, z: 0}
---- !u!54 &5370589235120959443
+--- !u!54 &6564435037281308897
 Rigidbody:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -292,7 +292,7 @@ GameObject:
   - component: {fileID: 2342590309629517422}
   - component: {fileID: 3012375565310250885}
   - component: {fileID: 5308452423294873189}
-  - component: {fileID: 7877372809583462103}
+  - component: {fileID: 1102352233602102033}
   m_Layer: 0
   m_Name: pellet (7)
   m_TagString: Untagged
@@ -393,7 +393,7 @@ SphereCollider:
   serializedVersion: 3
   m_Radius: 0.5
   m_Center: {x: 0, y: 0, z: 0}
---- !u!54 &7877372809583462103
+--- !u!54 &1102352233602102033
 Rigidbody:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -432,7 +432,7 @@ GameObject:
   - component: {fileID: 2380282083234317962}
   - component: {fileID: 7977284409256525615}
   - component: {fileID: 5669721815751792688}
-  - component: {fileID: 4918809183110310222}
+  - component: {fileID: 4411496857852698089}
   m_Layer: 0
   m_Name: pellet (5)
   m_TagString: Untagged
@@ -533,7 +533,7 @@ SphereCollider:
   serializedVersion: 3
   m_Radius: 0.5
   m_Center: {x: 0, y: 0, z: 0}
---- !u!54 &4918809183110310222
+--- !u!54 &4411496857852698089
 Rigidbody:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -569,6 +569,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4107635950264906407}
+  - component: {fileID: 404097584104956862}
+  - component: {fileID: -778171298360922204}
   m_Layer: 0
   m_Name: ShotgunPellet
   m_TagString: Untagged
@@ -585,9 +587,9 @@ Transform:
   m_GameObject: {fileID: 2849954969645624481}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0.569}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 10, y: 10, z: 10}
+  m_ConstrainProportionsScale: 1
   m_Children:
   - {fileID: 3849323417634575818}
   - {fileID: 5969076697554573313}
@@ -600,6 +602,51 @@ Transform:
   - {fileID: 6032069710108202827}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!54 &404097584104956862
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2849954969645624481}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 0
+  m_Interpolate: 0
+  m_Constraints: 0
+  m_CollisionDetection: 0
+--- !u!114 &-778171298360922204
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2849954969645624481}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 627df19879244e84da2ee9d000ed0fb2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ShotgunAmmo
+  ammoPart: 1
+  shellSpeed: 0
+  pelletForce: 55
+  pelletRB: {fileID: 404097584104956862}
+  shellRB: {fileID: 0}
+  shellLifeSP: 5
 --- !u!1 &5505905520424535972
 GameObject:
   m_ObjectHideFlags: 0
@@ -612,7 +659,7 @@ GameObject:
   - component: {fileID: 5763367423823470932}
   - component: {fileID: 4594327003669198252}
   - component: {fileID: 5301538429410700273}
-  - component: {fileID: 8953255362435198123}
+  - component: {fileID: 4747754326829801949}
   m_Layer: 0
   m_Name: pellet
   m_TagString: Untagged
@@ -713,7 +760,7 @@ SphereCollider:
   serializedVersion: 3
   m_Radius: 0.5
   m_Center: {x: 0, y: 0, z: 0}
---- !u!54 &8953255362435198123
+--- !u!54 &4747754326829801949
 Rigidbody:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -752,7 +799,7 @@ GameObject:
   - component: {fileID: 7616814543867805004}
   - component: {fileID: 3196178464508620781}
   - component: {fileID: 7332551372388513212}
-  - component: {fileID: 7882742670022914557}
+  - component: {fileID: 2549568012657242721}
   m_Layer: 0
   m_Name: pellet (2)
   m_TagString: Untagged
@@ -853,7 +900,7 @@ SphereCollider:
   serializedVersion: 3
   m_Radius: 0.5
   m_Center: {x: 0, y: 0, z: 0}
---- !u!54 &7882742670022914557
+--- !u!54 &2549568012657242721
 Rigidbody:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -892,7 +939,7 @@ GameObject:
   - component: {fileID: 5553568479118963965}
   - component: {fileID: 3632826041893061514}
   - component: {fileID: 8097925823873824454}
-  - component: {fileID: 417103181585726216}
+  - component: {fileID: 5701001791996662868}
   m_Layer: 0
   m_Name: pellet (4)
   m_TagString: Untagged
@@ -993,7 +1040,7 @@ SphereCollider:
   serializedVersion: 3
   m_Radius: 0.5
   m_Center: {x: 0, y: 0, z: 0}
---- !u!54 &417103181585726216
+--- !u!54 &5701001791996662868
 Rigidbody:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1032,7 +1079,7 @@ GameObject:
   - component: {fileID: 421684567602038411}
   - component: {fileID: 1753077072506143371}
   - component: {fileID: 5690551297116853249}
-  - component: {fileID: 5206793861897898685}
+  - component: {fileID: 166564792218540475}
   m_Layer: 0
   m_Name: pellet (8)
   m_TagString: Untagged
@@ -1133,7 +1180,7 @@ SphereCollider:
   serializedVersion: 3
   m_Radius: 0.5
   m_Center: {x: 0, y: 0, z: 0}
---- !u!54 &5206793861897898685
+--- !u!54 &166564792218540475
 Rigidbody:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1172,7 +1219,7 @@ GameObject:
   - component: {fileID: 5465411382291971268}
   - component: {fileID: 2926733334134521469}
   - component: {fileID: 5763055618592309856}
-  - component: {fileID: 6957848025347054554}
+  - component: {fileID: 7147649855518872717}
   m_Layer: 0
   m_Name: pellet (1)
   m_TagString: Untagged
@@ -1273,7 +1320,7 @@ SphereCollider:
   serializedVersion: 3
   m_Radius: 0.5
   m_Center: {x: 0, y: 0, z: 0}
---- !u!54 &6957848025347054554
+--- !u!54 &7147649855518872717
 Rigidbody:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}

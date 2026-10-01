@@ -9,6 +9,7 @@ TagManager:
   - Ammo
   - WildAnimal
   - AR
+  - Wepon
   layers:
   - Default
   - TransparentFX

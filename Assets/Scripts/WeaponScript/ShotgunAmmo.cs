@@ -53,7 +53,7 @@ public class ShotgunAmmo : MonoBehaviour
     }
     public void AmmoPellet()
     {
-
+        
       pelletRB.AddForce(-transform.forward * pelletForce ,ForceMode.Impulse);
        
     }

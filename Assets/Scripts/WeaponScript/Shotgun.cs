@@ -29,7 +29,7 @@ public class Shotgun : Weapons
 
     protected override void Update()
     {
-        base.Update();
+      
         if (shotgunInput.Player.Attack.IsPressed() &&!isShooting)
         {
             Shoot();
@@ -55,6 +55,17 @@ public class Shotgun : Weapons
     public override void Shoot()
     {
         StartCoroutine(ShootEnumerator());
+        pelletPosx = Random.Range(-0.2f, 0.2f);
+        if (CurrentAmmo > 0)
+        {
+            Instantiate(shotgunShall, shellEjection.position, transform.rotation * Quaternion.Euler(0, 180, 0));
+
+            Instantiate(shotgunPellet, bulletFirePos.position, transform.rotation * Quaternion.Euler(-pelletPosx, pelletPosx, 0));
+
+
+
+            CurrentAmmo--;
+        }
         isShooting = true;
     }
     public override void Reload()
@@ -69,17 +80,7 @@ public class Shotgun : Weapons
         
 
         yield return new WaitForSeconds (FireRate);
-        pelletPosx = Random.Range(-0.2f,0.2f);
-        if (CurrentAmmo > 0) 
-        {
-            Instantiate(shotgunShall, shellEjection.position, transform.rotation * Quaternion.Euler(0, 180, 0));
-
-            Instantiate(shotgunPellet,bulletFirePos.position, transform.rotation * Quaternion.Euler(-pelletPosx,pelletPosx,0));
-
-            
-
-            CurrentAmmo--;
-        }
+      
         isShooting = false;
     }
     IEnumerator ReloadEnumerator()
@@ -91,6 +92,7 @@ public class Shotgun : Weapons
         }
         isReloading = false;
     }
+
 }
    
 

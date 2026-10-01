@@ -4,8 +4,8 @@ using UnityEngine;
 public class AssaultRifle : Weapons
 {
     public GameObject bulletPrefab; // Prefab of the bullet to instantiate
-    public InputSystem_Actions arControlls;
-    [SerializeField] private bool isReloading = false;
+/*    public InputSystem_Actions arControlls;
+*/  [SerializeField] private bool isReloading = false;
     [SerializeField] private bool isShooting = false;
     [SerializeField] private Transform bulletFirePos; // Reference to the instantiated bullet
 
@@ -30,18 +30,14 @@ public class AssaultRifle : Weapons
         base.Update();
         // Additional update logic for AssaultRifle if needed
       
-       if ((!isShooting && arControlls.Player.Attack.IsPressed()) && CurrentAmmo > 0)
-        {
-            Shoot();
-        }
-        if ((arControlls.Player.Reload.triggered || CurrentAmmo == 0) && !isReloading)
-        {
-            Reload();
-        }
+     
+
+       
+       
 
 
     }
-    private void Awake()
+   /* private void Awake()
     {
         arControlls = new InputSystem_Actions();
     }
@@ -54,23 +50,26 @@ public class AssaultRifle : Weapons
     {
         arControlls.Disable();
     }
-  
+  */
     public override void Shoot()
     {
-       
-      
+
+        if (!isShooting && CurrentAmmo > 0)
+        {
             StartCoroutine(enumerator());
             isShooting = true;
-        
+        }
         
         // Debug.Log("Assault Rifle fired!");
     }
     public override void Reload()
     {
-        base.Reload();
-        StartCoroutine(reloadEnumerator());
-        isReloading = true;
-
+        if (CurrentAmmo < MagazineSize && !isReloading)
+        {
+            base.Reload();
+            StartCoroutine(reloadEnumerator());
+            isReloading = true;
+        }
 
     }
 

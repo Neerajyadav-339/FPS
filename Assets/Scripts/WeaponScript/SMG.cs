@@ -4,8 +4,8 @@ using System.Collections;
 public class SMG : Weapons
 {
     public GameObject bulletPrefab; // Prefab of the bullet to instantiate
-    public InputSystem_Actions smgControlls;
-    [SerializeField] private bool isReloading = false;
+/*    public InputSystem_Actions smgControlls;
+*/  [SerializeField] private bool isReloading = false;
     [SerializeField] private bool isShooting = false;
     [SerializeField] private Transform bulletFirePos;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -25,18 +25,12 @@ public class SMG : Weapons
         base.Update();
       
 
-        if (!isShooting && smgControlls.Player.Attack.IsPressed())
-        {
-            Shoot();
-        }
-        if ((smgControlls.Player.Reload.triggered || CurrentAmmo <= 0) && !isReloading)
-        {
-            Reload();
-        }
+       
+      
 
 
     }
-    private void Awake()
+  /*  private void Awake()
     {
         smgControlls = new InputSystem_Actions();
     }
@@ -49,23 +43,29 @@ public class SMG : Weapons
     {
         smgControlls.Disable();
     }
-
+*/
     public override void Shoot()
     {
 
+        if (!isShooting && CurrentAmmo > 0)
+        {
 
-        StartCoroutine(enumerator());
-        isShooting = true;
 
+            StartCoroutine(enumerator());
+            isShooting = true;
+        }
 
         // Debug.Log("Assault Rifle fired!");
     }
     public override void Reload()
     {
-        base.Reload();
-        StartCoroutine(reloadEnumerator());
-        isReloading = true;
+  if (CurrentAmmo < MagazineSize && !isReloading)
+            {
 
+                base.Reload();
+            StartCoroutine(reloadEnumerator());
+            isReloading = true;
+        }
 
     }
     IEnumerator reloadEnumerator()

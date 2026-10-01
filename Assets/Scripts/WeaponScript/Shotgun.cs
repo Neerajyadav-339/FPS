@@ -13,8 +13,8 @@ public class Shotgun : Weapons
     [SerializeField] private float pelletPosx;
     [SerializeField] private bool isReloading = false;
     [SerializeField] private bool isShooting = false;
-    [SerializeField] private InputSystem_Actions shotgunInput;
-
+/*    [SerializeField] private InputSystem_Actions shotgunInput;
+*/
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     protected override void Start()
     {
@@ -30,17 +30,13 @@ public class Shotgun : Weapons
     protected override void Update()
     {
       
-        if (shotgunInput.Player.Attack.IsPressed() &&!isShooting)
-        {
-            Shoot();
-        }
-        if((shotgunInput.Player.Reload.triggered || CurrentAmmo == 0 )&& !isReloading)
-        {
-            Reload();
-        }
+       
+     
+          
+        
        
     }
-    public void Awake()
+    /*public void Awake()
     {
         shotgunInput = new InputSystem_Actions();
     }
@@ -52,28 +48,35 @@ public class Shotgun : Weapons
     {
         shotgunInput.Disable();
     }
-    public override void Shoot()
+*/    public override void Shoot()
     {
-        StartCoroutine(ShootEnumerator());
-        pelletPosx = Random.Range(-0.2f, 0.2f);
-        if (CurrentAmmo > 0)
+        if (!isShooting && CurrentAmmo > 0)
         {
-            Instantiate(shotgunShall, shellEjection.position, transform.rotation * Quaternion.Euler(0, 180, 0));
-
-            Instantiate(shotgunPellet, bulletFirePos.position, transform.rotation * Quaternion.Euler(-pelletPosx, pelletPosx, 0));
 
 
+            StartCoroutine(ShootEnumerator());
+            pelletPosx = Random.Range(-0.2f, 0.2f);
+            if (CurrentAmmo > 0)
+            {
+                Instantiate(shotgunShall, shellEjection.position, transform.rotation * Quaternion.Euler(0, 180, 0));
 
-            CurrentAmmo--;
+                Instantiate(shotgunPellet, bulletFirePos.position, transform.rotation * Quaternion.Euler(-pelletPosx, pelletPosx, 0));
+
+
+
+                CurrentAmmo--;
+            }
+            isShooting = true;
         }
-        isShooting = true;
     }
     public override void Reload()
     {
-        base.Reload();
-       StartCoroutine(ReloadEnumerator());
-        isReloading = true;
-
+        if (CurrentAmmo < MagazineSize && !isReloading)
+        {
+            base.Reload();
+            StartCoroutine(ReloadEnumerator());
+            isReloading = true;
+        }
     }
     IEnumerator ShootEnumerator()
     {

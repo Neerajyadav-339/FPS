@@ -44,6 +44,10 @@ public class ShotgunAmmo : MonoBehaviour
             Destroy(collision.gameObject);
             Destroy(gameObject);
         }
+        if (gameObject.CompareTag("Ammo") && collision.gameObject.CompareTag("Ground"))
+        {
+            Destroy(gameObject);
+        }
     }
     public void AmmoShell()
     {

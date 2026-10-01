@@ -4,9 +4,12 @@ using UnityEngine;
 
 public class PlayerWeaponContraroll : MonoBehaviour
 {
-    public GameObject currentWeapon;
     public InputSystem_Actions interctActions;
+
+    public GameObject currentWeapon;
+    [SerializeField] private Weapons currentWeaponScript;
     public GameObject holder;
+ 
     public PlayerMovementScript playerMovementScript;
     public bool isHoldingWeapon = false;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -18,26 +21,33 @@ public class PlayerWeaponContraroll : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        
         if ((interctActions.Player.Interact.IsPressed()&& currentWeapon!=null)&& isHoldingWeapon==false)// press E
         {
             Debug.Log("E is pressed");
             PickUP();
 
         }
-        else
-        {
-
-        }
+        else{}
 
         if ((interctActions.Player.Droup.IsPressed() && currentWeapon != null) && isHoldingWeapon==true)// press Q 
         {
             Debug.Log("Q is pressed");
             DroupDown();
         }
-        else
+        else{}
+        if (currentWeapon!=null && interctActions.Player.Attack.IsPressed())
         {
-
+            currentWeaponScript.Shoot();
         }
+        if(currentWeapon!=null &&currentWeaponScript != null &&(interctActions.Player.Reload.IsPressed() || currentWeaponScript.CurrentAmmo <= 0))
+        {
+           
+                currentWeaponScript.Reload();
+            
+        }
+        else{}
+
     }
     public void Awake()
     {
@@ -72,6 +82,7 @@ public class PlayerWeaponContraroll : MonoBehaviour
     {
       
             currentWeapon.transform.SetParent(holder.transform, true);
+            currentWeaponScript=currentWeapon.GetComponent<Weapons>();
             currentWeapon.GetComponent<Rigidbody>().isKinematic = true;
             currentWeapon.transform.position = holder.transform.position;
             currentWeapon.transform.rotation = holder.transform.rotation * Quaternion.Euler(0, 180, 0);
@@ -83,6 +94,7 @@ public class PlayerWeaponContraroll : MonoBehaviour
     {
         currentWeapon.transform.SetParent(null, true);
         currentWeapon.GetComponent<Rigidbody>().isKinematic=false;
-        isHoldingWeapon=false;
+        currentWeapon = null;
+        isHoldingWeapon =false;
     }
 }

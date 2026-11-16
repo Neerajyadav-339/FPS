@@ -1,5 +1,9 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
+#if UNITY_EDITOR
+using UnityEditor;
+#endif
+
 
 
 
@@ -31,18 +35,21 @@ public class MainGameHandlerScript : MonoBehaviour
     }
     public void QuitGame()
     {
-        if (Application.isEditor)
-        {
-            UnityEditor.EditorApplication.isPlaying = false;
-        }
-        else { 
-            Application.Quit();
-        }
+    #if UNITY_EDITOR
+        
+        UnityEditor.EditorApplication.isPlaying = false;
+    #else
+        Application.Quit();
+    #endif
         
     }
     public void MenuPanel()
     {
         
         menuPanel.SetActive(true);
+    }
+    public void BackButton()
+    {
+        menuPanel.SetActive(false );
     }
 }

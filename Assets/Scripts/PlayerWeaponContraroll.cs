@@ -1,17 +1,20 @@
-
-using Unity.VisualScripting;
+using Unity.Netcode;
 using UnityEngine;
+using UnityEngine.Analytics;
 
-public class PlayerWeaponContraroll : MonoBehaviour
+public class PlayerWeaponContraroll : NetworkBehaviour
 {
     public InputSystem_Actions interctActions;
 
     public GameObject currentWeapon;
     [SerializeField] private Weapons currentWeaponScript;
+    private NetworkObject currentWeaponNetworkObject;
     public GameObject holder;
  
     public PlayerMovementScript playerMovementScript;
     public bool isHoldingWeapon = false;
+
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -21,14 +24,25 @@ public class PlayerWeaponContraroll : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        
-        if ((interctActions.Player.Interact.IsPressed()&& currentWeapon!=null)&& isHoldingWeapon==false)// press E
+        if (!IsOwner)
+            return;
+        if (interctActions.Player.Interact.WasPressedThisFrame()
+     && currentWeapon != null && !isHoldingWeapon)
         {
             Debug.Log("E is pressed");
-            PickUP();
 
+            currentWeaponNetworkObject = currentWeapon.GetComponent<NetworkObject>();
+
+            if (currentWeaponNetworkObject != null && currentWeaponNetworkObject.IsSpawned)
+            {
+                RequestPickupRpc(currentWeaponNetworkObject.NetworkObjectId);
+            }
+            else
+            {
+                Debug.LogWarning("Weapon is not spawned on the network!");
+            }
         }
-        else{}
+       
 
         if ((interctActions.Player.Droup.IsPressed() && currentWeapon != null) && isHoldingWeapon==true)// press Q 
         {
@@ -53,14 +67,20 @@ public class PlayerWeaponContraroll : MonoBehaviour
     {
         interctActions = new InputSystem_Actions();
     }
-    public void OnEnable()
+    public override void OnNetworkSpawn()
     {
-        interctActions.Enable();
+        if (IsOwner)
+        {
+            interctActions.Enable();
+        }
 
     }
-    public void OnDisable()
+    public override void OnNetworkDespawn()
     {
-        interctActions.Disable();
+        if (IsOwner)
+        {
+            interctActions.Disable();
+        }
     }
     public void OnCollisionEnter(Collision collision)
     {
@@ -96,5 +116,21 @@ public class PlayerWeaponContraroll : MonoBehaviour
         currentWeapon.GetComponent<Rigidbody>().isKinematic=false;
         currentWeapon = null;
         isHoldingWeapon =false;
+    }
+    [Rpc(SendTo.Server)]
+    private void RequestPickupRpc(ulong weaponNetworkObjectId, RpcParams rpcParams = default)
+    {
+        ulong senderID = rpcParams.Receive.SenderClientId;
+
+        if (!NetworkManager.SpawnManager.SpawnedObjects.TryGetValue(
+            weaponNetworkObjectId, out NetworkObject weaponNetworkObject))
+        {
+            Debug.LogWarning("Requested weapon not found on server!");
+            return;
+        }
+
+        NetworkObject playerNetworkObject = NetworkManager.SpawnManager.GetPlayerNetworkObject(senderID);
+
+        Debug.Log($"Client {senderID} requested weapon: {weaponNetworkObject.name}");
     }
 }

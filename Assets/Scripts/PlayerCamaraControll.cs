@@ -1,4 +1,3 @@
-using Unity.VisualScripting;
 using UnityEngine;
 
 public class PlayerCamaraControll : MonoBehaviour
@@ -11,22 +10,62 @@ public class PlayerCamaraControll : MonoBehaviour
     public float xRotation = 0f;
     public float yRotation = 0f;
 
+    private PlayerMovementScript playerMovement;
+    private Camera playerCamera;
+    private AudioListener playerAudioListener;
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Awake()
     {
         playerCamaraControlles = new InputSystem_Actions();
+        playerMovement = GetComponentInParent<PlayerMovementScript>();
+        playerCamera = GetComponent<Camera>();
+        playerAudioListener = GetComponentInParent<AudioListener>();
     }
 
-    public void OnEnable()
+    /* public void OnEnable()
+     {
+         if (playerMovement != null && playerMovement.IsOwner)
+         {
+             playerCamaraControlles.Enable();
+             playerCamera.enabled = true;
+
+         }
+     }
+     public void OnDisable()
+     {
+         playerCamaraControlles.Disable();
+
+         if (playerCamera != null)
+         {
+             playerCamera.enabled = false;
+         }
+     }*/
+    public void SetCameraOwner(bool isOwner)
     {
-        playerCamaraControlles.Enable();
-    }
-    public void OnDisable()
-    {
-        playerCamaraControlles.Disable();
+        playerCamera.enabled = isOwner;
+
+        if (playerAudioListener != null) 
+        { 
+         playerAudioListener.enabled = isOwner;
+        }
+
+        if (isOwner)
+        {
+            playerCamaraControlles.Enable();
+        }
+        else
+        {
+            playerCamaraControlles.Disable();
+        }
     }
     void LateUpdate()
     {
+        if (playerMovement == null)
+            return;
+        if (!playerMovement.IsOwner)
+            return;
+
         LookMovement();
     }
     public void LookMovement()

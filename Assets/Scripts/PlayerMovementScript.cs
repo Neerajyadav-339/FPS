@@ -1,6 +1,7 @@
 using UnityEngine;
+using Unity.Netcode;
 
-public class PlayerMovementScript : MonoBehaviour
+public class PlayerMovementScript : NetworkBehaviour
 {
     private InputSystem_Actions playerControlles;
     public Animator playerAnimection;
@@ -9,27 +10,65 @@ public class PlayerMovementScript : MonoBehaviour
     public float sprintSpeed = 10f;
     public Rigidbody playerRB;
     public bool isoffGround = true;
-    void Start()
-    {
-        playerRB = GetComponent<Rigidbody>();
-        playerAnimection = GetComponent<Animator>();
-    }
+
+    private PlayerCamaraControll playerCamara;
+   
+    
     void Awake()
     {
         playerControlles = new InputSystem_Actions();
+
+        playerRB = GetComponent<Rigidbody>();
+        playerAnimection = GetComponent<Animator>();
+        playerCamara = GetComponentInChildren<PlayerCamaraControll>();
     }
 
-    private void OnEnable()
+    //private void OnEnable()
+    //{
+    //    if (IsOwner)
+    //    {
+    //        playerControlles.Enable();
+    //    }
+
+    //}
+    //private void OnDisable()
+    //{
+    //    if (IsOwner) 
+    //    {
+    //        playerControlles.Disable();
+    //    }
+    //}
+    public override void OnNetworkSpawn()
     {
-        playerControlles.Enable();
-        Debug.Log(playerControlles.Player.Move);
+        if (IsOwner)
+        {
+            playerControlles.Enable();
+        }
+        if (playerCamara != null)
+        {
+            playerCamara.SetCameraOwner(IsOwner);
+        }
     }
-    private void OnDisable()
+
+    public override void OnNetworkDespawn()
     {
-        playerControlles.Disable();
+        if (IsOwner)
+        {
+            playerControlles.Disable();
+        }
+        if (playerCamara != null)
+        {
+            playerCamara.SetCameraOwner(false);
+        }
+
+    }
+    public override void OnDestroy()
+    {
+        playerControlles.Dispose();
     }
     void Update()
-    {
+    { if (!IsOwner)
+            return;// Cheack if the given command from the Owner or not  
         Vector2 playerInput = playerControlles.Player.Move.ReadValue<Vector2>();
         if (playerControlles.Player.Sprint.IsPressed() && playerInput.magnitude > 0)
             {
@@ -96,5 +135,6 @@ public class PlayerMovementScript : MonoBehaviour
         {
             isoffGround = false;
         }
-    } //
+    } 
+    
 }

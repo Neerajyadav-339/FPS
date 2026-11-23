@@ -1,9 +1,5 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
-#if UNITY_EDITOR
-using UnityEditor;
-#endif
-
 
 
 
@@ -13,13 +9,8 @@ public class MainGameHandlerScript : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        
     }
-    void Awake()
-    {
-        menuPanel = GameObject.Find("Menu_Panel");
-        menuPanel.SetActive(false);
-    }
+ 
     // Update is called once per frame
     void Update()
     {
@@ -35,21 +26,22 @@ public class MainGameHandlerScript : MonoBehaviour
     }
     public void QuitGame()
     {
-    #if UNITY_EDITOR
-        
-        UnityEditor.EditorApplication.isPlaying = false;
-    #else
-        Application.Quit();
-    #endif
+        if (Application.isEditor)
+        {
+            UnityEditor.EditorApplication.isPlaying = false;
+        }
+        else { 
+            Application.Quit();
+        }
         
     }
     public void MenuPanel()
-    {
+    { 
+            menuPanel.SetActive(true);
         
-        menuPanel.SetActive(true);
     }
-    public void BackButton()
+    public void CloseMenuPanel()
     {
-        menuPanel.SetActive(false );
+        menuPanel.SetActive(false);
     }
 }

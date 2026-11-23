@@ -13,8 +13,8 @@ public class Shotgun : Weapons
     [SerializeField] private float pelletPosx;
     [SerializeField] private bool isReloading = false;
     [SerializeField] private bool isShooting = false;
-/*    [SerializeField] private InputSystem_Actions shotgunInput;
-*/
+    /*    [SerializeField] private InputSystem_Actions shotgunInput;
+    */
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     protected override void Start()
     {
@@ -29,12 +29,12 @@ public class Shotgun : Weapons
 
     protected override void Update()
     {
-      
-       
-     
-          
-        
-       
+
+
+
+
+
+
     }
     /*public void Awake()
     {
@@ -48,7 +48,8 @@ public class Shotgun : Weapons
     {
         shotgunInput.Disable();
     }
-*/    public override void Shoot()
+*/
+    public override void Shoot()
     {
         if (!isShooting && CurrentAmmo > 0)
         {
@@ -80,16 +81,16 @@ public class Shotgun : Weapons
     }
     IEnumerator ShootEnumerator()
     {
-        
 
-        yield return new WaitForSeconds (FireRate);
-      
+
+        yield return new WaitForSeconds(FireRate);
+
         isShooting = false;
     }
     IEnumerator ReloadEnumerator()
     {
         yield return new WaitForSeconds(ReloadSpeed);
-      if(CurrentAmmo < MagazineSize)
+        if (CurrentAmmo < MagazineSize)
         {
             CurrentAmmo = MagazineSize;
         }
@@ -97,5 +98,5 @@ public class Shotgun : Weapons
     }
 
 }
-   
+
 

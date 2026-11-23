@@ -9,63 +9,80 @@ public abstract class Weapons : MonoBehaviour
     [SerializeField] private float reloadSpeed;
     [SerializeField] private int currentAmmo;
 
+    private ulong weaponHolderClientId = ulong.MaxValue;
 
-    [SerializeField] private bool isFriendly;// will just push back the friendly player/NPCs and not deal demage to them
-    [SerializeField] private bool isEnemy; // will deal demage to enemy 
+    [SerializeField] private bool isFriendly;
+    [SerializeField] private bool isEnemy;
 
     public string WeaponName
     {
         get { return weaponName; }
         set { weaponName = value; }
     }
+
     public float Damage
     {
         get { return damage; }
         set { damage = value; }
     }
+
     public float FireRate
     {
         get { return fireRate; }
         set { fireRate = value; }
     }
+
     public int MagazineSize
     {
         get { return magazineSize; }
         set { magazineSize = value; }
     }
+
     public float ReloadSpeed
     {
         get { return reloadSpeed; }
         set { reloadSpeed = value; }
     }
+
     public int CurrentAmmo
     {
         get { return currentAmmo; }
         set { currentAmmo = value; }
     }
+
     public abstract void Shoot();
 
     public virtual void Reload()
     {
-        // to reload weapon and name 
-      
-        
+        // to reload weapon and name
     }
+
     protected virtual void Start()
     {
         // to initialize the weapon status
-        
     }
+
     protected virtual void Update()
     {
         // to update the weapon status
-
     }
-    public virtual void Throw()
+
+    // =========================================================
+    // NETWORK WEAPON HOLDER
+    // =========================================================
+
+    public bool IsBeingHeld()
     {
-        // to throw grenadde 
-
-
+        return weaponHolderClientId != ulong.MaxValue;
     }
 
+    public void SetWeaponHolder(ulong clientId)
+    {
+        weaponHolderClientId = clientId;
+    }
+
+    public bool IsHeldBy(ulong clientId)
+    {
+        return weaponHolderClientId == clientId;
+    }
 }

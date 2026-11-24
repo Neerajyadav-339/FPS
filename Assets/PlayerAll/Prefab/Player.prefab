@@ -181,6 +181,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bf8faf0363ecc5e408e82e106e604362, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerCamaraControll
+  ShowTopMostFoldoutHeaderGroup: 1
   mouseSensitivity: 100
   heightCamara: 2
   distanceCamara: 3
@@ -197,15 +198,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: 046e3509cb79e8a4b8cc8a10442522a7, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 8.0775
+      value: 2.86829
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 046e3509cb79e8a4b8cc8a10442522a7, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.25
+      value: 0.35
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 046e3509cb79e8a4b8cc8a10442522a7, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 16.19
+      value: -7.53896
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 046e3509cb79e8a4b8cc8a10442522a7, type: 3}
       propertyPath: m_LocalRotation.w
@@ -240,6 +241,10 @@ PrefabInstance:
       value: Player
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 046e3509cb79e8a4b8cc8a10442522a7, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 046e3509cb79e8a4b8cc8a10442522a7, type: 3}
       propertyPath: m_TagString
       value: Player
       objectReference: {fileID: 0}
@@ -264,10 +269,19 @@ PrefabInstance:
       addedObject: {fileID: 1828396720168252153}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 046e3509cb79e8a4b8cc8a10442522a7, type: 3}
       insertIndex: -1
+      addedObject: {fileID: 382464571863821075}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 046e3509cb79e8a4b8cc8a10442522a7, type: 3}
+      insertIndex: -1
       addedObject: {fileID: 3755638868712296931}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 046e3509cb79e8a4b8cc8a10442522a7, type: 3}
       insertIndex: -1
       addedObject: {fileID: 4985113463993980398}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 046e3509cb79e8a4b8cc8a10442522a7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1748553646821699541}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 046e3509cb79e8a4b8cc8a10442522a7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6614287430933953436}
   m_SourcePrefab: {fileID: 100100000, guid: 046e3509cb79e8a4b8cc8a10442522a7, type: 3}
 --- !u!4 &670528982943916034 stripped
 Transform:
@@ -354,6 +368,33 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 80
   m_CollisionDetection: 0
+--- !u!114 &382464571863821075
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2034210401077371547}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
+  GlobalObjectIdHash: 2440324621
+  InScenePlacedSourceGlobalObjectIdHash: 0
+  m_InScenePlacedDisabledByDefault: 0
+  DeferredDespawnTick: 0
+  Ownership: 1
+  AlwaysReplicateAsRoot: 0
+  SynchronizeTransform: 1
+  m_InScenePlaced: 0
+  ActiveSceneSynchronization: 0
+  SceneMigrationSynchronization: 0
+  SpawnWithObservers: 1
+  DontDestroyWithOwner: 0
+  AutoObjectParentSync: 1
+  SyncOwnerTransformWhenParented: 1
+  AllowOwnerToParent: 0
 --- !u!114 &3755638868712296931
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -366,6 +407,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e92df036f9912a84db28548a2ef8b186, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMovementScript
+  ShowTopMostFoldoutHeaderGroup: 1
   playerAnimection: {fileID: 0}
   moveSpeed: 6.5
   jumpForce: 5.5
@@ -387,9 +429,73 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e7bbec13e2df8964296177f2b3a8db73, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerWeaponContraroll
+  ShowTopMostFoldoutHeaderGroup: 1
   weaponAnimation: {fileID: 0}
   currentWeapon: {fileID: 0}
   currentWeaponScript: {fileID: 0}
   holder: {fileID: 1925059663581593206}
   playerMovementScript: {fileID: 0}
   isHoldingWeapon: 0
+--- !u!114 &1748553646821699541
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2034210401077371547}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f6c0be61502bb534f922ebb746851216, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.Components.NetworkRigidbody
+  ShowTopMostFoldoutHeaderGroup: 1
+  NetworkRigidbodyBaseExpanded: 0
+  UseRigidBodyForMotion: 0
+  AutoUpdateKinematicState: 1
+  AutoSetKinematicOnDespawn: 1
+--- !u!114 &6614287430933953436
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2034210401077371547}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3b6c2091859f90499b25a1b2e3732db, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::OwnerNetworkTransform
+  ShowTopMostFoldoutHeaderGroup: 1
+  NetworkTransformExpanded: 1
+  AutoOwnerAuthorityTickOffset: 1
+  PositionInterpolationType: 0
+  RotationInterpolationType: 0
+  ScaleInterpolationType: 0
+  PositionLerpSmoothing: 1
+  PositionMaxInterpolationTime: 0.1
+  RotationLerpSmoothing: 1
+  RotationMaxInterpolationTime: 0.1
+  ScaleLerpSmoothing: 1
+  ScaleMaxInterpolationTime: 0.1
+  AuthorityMode: 0
+  TickSyncChildren: 0
+  UseUnreliableDeltas: 0
+  SyncPositionX: 1
+  SyncPositionY: 1
+  SyncPositionZ: 1
+  SyncRotAngleX: 1
+  SyncRotAngleY: 1
+  SyncRotAngleZ: 1
+  SyncScaleX: 1
+  SyncScaleY: 1
+  SyncScaleZ: 1
+  PositionThreshold: 0.001
+  RotAngleThreshold: 0.01
+  ScaleThreshold: 0.01
+  UseQuaternionSynchronization: 0
+  UseQuaternionCompression: 0
+  UseHalfFloatPrecision: 0
+  InLocalSpace: 0
+  SwitchTransformSpaceWhenParented: 0
+  Interpolate: 1
+  SlerpPosition: 0

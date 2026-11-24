@@ -1,45 +1,46 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-
+#if UNITY_EDITOR
+using UnityEditor;
+#endif
 
 public class MainGameHandlerScript : MonoBehaviour
 {
     public GameObject menuPanel;
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
+
     void Start()
     {
     }
- 
-    // Update is called once per frame
+
     void Update()
     {
-        
     }
+
     public void ReturnToMainMenu()
     {
         SceneManager.LoadScene(0);
     }
+
     public void RestartGame()
     {
         SceneManager.LoadScene(1);
     }
+
     public void QuitGame()
     {
-        if (Application.isEditor)
-        {
-            UnityEditor.EditorApplication.isPlaying = false;
-        }
-        else { 
-            Application.Quit();
-        }
-        
+#if UNITY_EDITOR
+        EditorApplication.isPlaying = false;
+#else
+        Application.Quit();
+#endif
     }
+
     public void MenuPanel()
-    { 
-            menuPanel.SetActive(true);
-        
+    {
+        menuPanel.SetActive(true);
     }
+
     public void CloseMenuPanel()
     {
         menuPanel.SetActive(false);

@@ -1915,101 +1915,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &837923267 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 2034210401077371547, guid: 072643e40ac131046b4c74b891e7b868, type: 3}
-  m_PrefabInstance: {fileID: 1611630610}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &837923274
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 837923267}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 155530229
-  InScenePlacedSourceGlobalObjectIdHash: 0
-  m_InScenePlacedDisabledByDefault: 0
-  DeferredDespawnTick: 0
-  Ownership: 1
-  AlwaysReplicateAsRoot: 0
-  SynchronizeTransform: 1
-  m_InScenePlaced: 1
-  ActiveSceneSynchronization: 0
-  SceneMigrationSynchronization: 0
-  SpawnWithObservers: 1
-  DontDestroyWithOwner: 0
-  AutoObjectParentSync: 1
-  SyncOwnerTransformWhenParented: 1
-  AllowOwnerToParent: 0
---- !u!114 &837923275
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 837923267}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f6c0be61502bb534f922ebb746851216, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.Components.NetworkRigidbody
-  ShowTopMostFoldoutHeaderGroup: 1
-  NetworkRigidbodyBaseExpanded: 0
-  UseRigidBodyForMotion: 0
-  AutoUpdateKinematicState: 1
-  AutoSetKinematicOnDespawn: 1
---- !u!114 &837923276
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 837923267}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c3b6c2091859f90499b25a1b2e3732db, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::OwnerNetworkTransform
-  ShowTopMostFoldoutHeaderGroup: 1
-  NetworkTransformExpanded: 1
-  AutoOwnerAuthorityTickOffset: 1
-  PositionInterpolationType: 0
-  RotationInterpolationType: 0
-  ScaleInterpolationType: 0
-  PositionLerpSmoothing: 1
-  PositionMaxInterpolationTime: 0.1
-  RotationLerpSmoothing: 1
-  RotationMaxInterpolationTime: 0.1
-  ScaleLerpSmoothing: 1
-  ScaleMaxInterpolationTime: 0.1
-  AuthorityMode: 0
-  TickSyncChildren: 0
-  UseUnreliableDeltas: 0
-  SyncPositionX: 1
-  SyncPositionY: 1
-  SyncPositionZ: 1
-  SyncRotAngleX: 1
-  SyncRotAngleY: 1
-  SyncRotAngleZ: 1
-  SyncScaleX: 1
-  SyncScaleY: 1
-  SyncScaleZ: 1
-  PositionThreshold: 0.001
-  RotAngleThreshold: 0.01
-  ScaleThreshold: 0.01
-  UseQuaternionSynchronization: 0
-  UseQuaternionCompression: 0
-  UseHalfFloatPrecision: 0
-  InLocalSpace: 0
-  SwitchTransformSpaceWhenParented: 0
-  Interpolate: 1
-  SlerpPosition: 0
 --- !u!1 &911270531
 GameObject:
   m_ObjectHideFlags: 0
@@ -2794,6 +2699,7 @@ GameObject:
   - component: {fileID: 1467805571}
   - component: {fileID: 1467805570}
   - component: {fileID: 1467805573}
+  - component: {fileID: 1467805574}
   m_Layer: 0
   m_Name: NetworkManager
   m_TagString: Untagged
@@ -2901,6 +2807,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d329184387b772c48bc36651bff961a7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ClientAutoStart
+--- !u!114 &1467805574
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1467805569}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1141ed74eb43ff94b99c037111c49ee2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NetworkSpawnDebug
 --- !u!1001 &1470505917
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3098,6 +3016,50 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1577493635}
   m_CullTransparentMesh: 1
+--- !u!1 &1589787765
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1589787767}
+  - component: {fileID: 1589787766}
+  m_Layer: 0
+  m_Name: UnityServicesManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1589787766
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1589787765}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 713cf7e91cb49ca4397ba45d8968e710, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UnityServicesManager
+--- !u!4 &1589787767
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1589787765}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 10.3918, y: 0.35, z: 8.64844}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!4 &1600447036 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 495300, guid: 3b3cb28f974c42c4481d72da460937c9, type: 3}
@@ -3132,6 +3094,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 382464571863821075, guid: 072643e40ac131046b4c74b891e7b868, type: 3}
+      propertyPath: m_InScenePlaced
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 382464571863821075, guid: 072643e40ac131046b4c74b891e7b868, type: 3}
+      propertyPath: GlobalObjectIdHash
+      value: 1135517857
+      objectReference: {fileID: 0}
+    - target: {fileID: 382464571863821075, guid: 072643e40ac131046b4c74b891e7b868, type: 3}
+      propertyPath: m_InScenePlacedDisabledByDefault
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 382464571863821075, guid: 072643e40ac131046b4c74b891e7b868, type: 3}
+      propertyPath: InScenePlacedSourceGlobalObjectIdHash
+      value: 2440324621
+      objectReference: {fileID: 0}
     - target: {fileID: 1689174463560513569, guid: 072643e40ac131046b4c74b891e7b868, type: 3}
       propertyPath: m_LocalPosition.x
       value: 2.86829
@@ -3176,19 +3154,18 @@ PrefabInstance:
       propertyPath: m_Name
       value: Player
       objectReference: {fileID: 0}
+    - target: {fileID: 2034210401077371547, guid: 072643e40ac131046b4c74b891e7b868, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3755638868712296931, guid: 072643e40ac131046b4c74b891e7b868, type: 3}
+      propertyPath: playerAnimection
+      value: 
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 2034210401077371547, guid: 072643e40ac131046b4c74b891e7b868, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 837923274}
-    - targetCorrespondingSourceObject: {fileID: 2034210401077371547, guid: 072643e40ac131046b4c74b891e7b868, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 837923276}
-    - targetCorrespondingSourceObject: {fileID: 2034210401077371547, guid: 072643e40ac131046b4c74b891e7b868, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 837923275}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 072643e40ac131046b4c74b891e7b868, type: 3}
 --- !u!1 &1700348070
 GameObject:
@@ -4190,3 +4167,4 @@ SceneRoots:
   - {fileID: 911270534}
   - {fileID: 1467805572}
   - {fileID: 1611630610}
+  - {fileID: 1589787767}

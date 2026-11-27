@@ -11,6 +11,11 @@ public class MainGameHandlerScript : MonoBehaviour
 
     void Start()
     {
+        if (menuPanel != null)
+        {
+            CloseMenuPanel();
+        }
+        else { }
     }
 
     void Update()

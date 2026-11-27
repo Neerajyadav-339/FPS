@@ -1,21 +1,27 @@
 using System;
 using UnityEngine;
+using UnityEngine.SceneManagement;
+using TMPro;
+
 using Unity.Services.Core;
 using Unity.Services.Authentication;
 using Unity.Services.Multiplayer;
 
 public class ClientAutoStart : MonoBehaviour
 {
-#if !UNITY_EDITOR
-    private async void Start()
+    [SerializeField] private TMP_InputField joinCodeInput;
+
+    public async void JoinSession()
     {
+#if !UNITY_EDITOR
+
         try
         {
-            string joinCode = GetJoinCode();
+            string joinCode = joinCodeInput.text.Trim();
 
             if (string.IsNullOrWhiteSpace(joinCode))
             {
-                Debug.LogError("CLIENT: JOIN CODE NOT PROVIDED");
+                Debug.LogError("CLIENT: JOIN CODE IS EMPTY");
                 return;
             }
 
@@ -36,26 +42,18 @@ public class ClientAutoStart : MonoBehaviour
             Debug.Log("CLIENT: SESSION JOINED");
             Debug.Log("CLIENT: SESSION ID: " + session.Id);
             Debug.Log("CLIENT: JOIN CODE: " + session.Code);
+
+            SceneManager.LoadScene(1);
         }
         catch (Exception e)
         {
             Debug.LogError("CLIENT: JOIN ERROR: " + e);
         }
-    }
 
-    private string GetJoinCode()
-    {
-        string[] args = Environment.GetCommandLineArgs();
+#else
 
-        for (int i = 0; i < args.Length - 1; i++)
-        {
-            if (args[i] == "-joinCode")
-            {
-                return args[i + 1].Trim();
-            }
-        }
+        Debug.Log("CLIENT: JoinSession is disabled in the Unity Editor. Use the Development Client.");
 
-        return null;
-    }
 #endif
+    }
 }

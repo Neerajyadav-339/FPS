@@ -24,13 +24,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1925059663581593206}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.46854308, y: 0.52959174, z: 0.46854308, w: 0.52959174}
-  m_LocalPosition: {x: -0.06, y: 0.2, z: 0.06}
+  m_LocalRotation: {x: 0.6209936, y: -0.23679715, z: 0.21201366, w: 0.7164805}
+  m_LocalPosition: {x: -0.06, y: 0.2, z: 0.047}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 670528982943916034}
-  m_LocalEulerAnglesHint: {x: -83, y: 90, z: 0}
+  m_LocalEulerAnglesHint: {x: 82, y: -33.1, z: 4}
 --- !u!1 &6212471153752858663
 GameObject:
   m_ObjectHideFlags: 0
@@ -278,6 +278,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 046e3509cb79e8a4b8cc8a10442522a7, type: 3}
       insertIndex: -1
       addedObject: {fileID: 6614287430933953436}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 046e3509cb79e8a4b8cc8a10442522a7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7300863474429425938}
   m_SourcePrefab: {fileID: 100100000, guid: 046e3509cb79e8a4b8cc8a10442522a7, type: 3}
 --- !u!4 &670528982943916034 stripped
 Transform:
@@ -478,3 +481,99 @@ MonoBehaviour:
   SwitchTransformSpaceWhenParented: 0
   Interpolate: 1
   SlerpPosition: 0
+--- !u!114 &7300863474429425938
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2034210401077371547}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e40667b11d139194b9a93c3cd88789d0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::OwnerNetworkAnimator
+  ShowTopMostFoldoutHeaderGroup: 1
+  NetworkAnimatorExpanded: 0
+  AuthorityMode: 0
+  m_Animator: {fileID: 6518866222090142457}
+  TransitionStateInfoList: []
+  AnimatorParameterEntries:
+    ParameterEntries:
+    - name: Speed_f
+      NameHash: 259340435
+      Synchronize: 1
+      ParameterType: 1
+    - name: Animation_int
+      NameHash: 2071920008
+      Synchronize: 1
+      ParameterType: 3
+    - name: Death_b
+      NameHash: -314203460
+      Synchronize: 1
+      ParameterType: 4
+    - name: Jump_b
+      NameHash: 756146551
+      Synchronize: 1
+      ParameterType: 4
+    - name: Crouch_b
+      NameHash: -2137027889
+      Synchronize: 1
+      ParameterType: 4
+    - name: Grounded
+      NameHash: 862969536
+      Synchronize: 1
+      ParameterType: 4
+    - name: Static_b
+      NameHash: -76101221
+      Synchronize: 1
+      ParameterType: 4
+    - name: Head_Horizontal_f
+      NameHash: -1548253132
+      Synchronize: 1
+      ParameterType: 1
+    - name: Head_Vertical_f
+      NameHash: 935857405
+      Synchronize: 1
+      ParameterType: 1
+    - name: Blend(DontTouch)
+      NameHash: 362292211
+      Synchronize: 1
+      ParameterType: 1
+    - name: DeathType_int
+      NameHash: -1042257810
+      Synchronize: 1
+      ParameterType: 3
+    - name: Body_Vertical_f
+      NameHash: 224982129
+      Synchronize: 1
+      ParameterType: 1
+    - name: Body_Horizontal_f
+      NameHash: -2014896131
+      Synchronize: 1
+      ParameterType: 1
+    - name: IsHoldingWeapon
+      NameHash: 1714625615
+      Synchronize: 1
+      ParameterType: 4
+    - name: IsShooting
+      NameHash: 1120429326
+      Synchronize: 1
+      ParameterType: 4
+    - name: Throw_b
+      NameHash: -2128088019
+      Synchronize: 1
+      ParameterType: 4
+    - name: IsReloading
+      NameHash: -715159304
+      Synchronize: 1
+      ParameterType: 4
+    - name: TakeingDamage_b
+      NameHash: -1580815170
+      Synchronize: 1
+      ParameterType: 4
+    - name: Prone_b
+      NameHash: -397692277
+      Synchronize: 1
+      ParameterType: 4
+  AnimatorParametersExpanded: 0

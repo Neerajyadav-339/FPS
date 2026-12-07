@@ -138,6 +138,7 @@ GameObject:
   - component: {fileID: -5135063579941299056}
   - component: {fileID: -6127266011209192429}
   - component: {fileID: -8575690069660898527}
+  - component: {fileID: -2883823098521774122}
   m_Layer: 0
   m_Name: Shotgun
   m_TagString: Wepon
@@ -308,7 +309,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 2860213362
+  GlobalObjectIdHash: 1303375450
   InScenePlacedSourceGlobalObjectIdHash: 0
   m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
@@ -386,6 +387,18 @@ MonoBehaviour:
   UseRigidBodyForMotion: 0
   AutoUpdateKinematicState: 1
   AutoSetKinematicOnDespawn: 1
+--- !u!114 &-2883823098521774122
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1848253001763891778}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 460dec8905660844381c12e11f39613e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponHandFollower
 --- !u!1 &7746727931945651312
 GameObject:
   m_ObjectHideFlags: 0

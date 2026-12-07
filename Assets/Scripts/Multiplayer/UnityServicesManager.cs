@@ -11,6 +11,9 @@ public class UnityServicesManager : MonoBehaviour
 {
     public static UnityServicesManager Instance { get; private set; }
     public ISession CurrentSession { get; private set; }
+    public string CurrentJoinCode => CurrentSession?.Code ?? string.Empty;
+
+    public event Action<string> OnJoinCodeUpdated;
 
     [SerializeField] private string gameplaySceneName = "FPS-Main";
     [SerializeField] private int maxPlayers = 10;
@@ -65,10 +68,9 @@ public class UnityServicesManager : MonoBehaviour
             }.WithRelayNetwork();
 
             CurrentSession = await MultiplayerService.Instance.CreateSessionAsync(options);
+            OnJoinCodeUpdated?.Invoke(CurrentJoinCode);
 
-            Debug.Log("ONLINE SESSION CREATED");
-            Debug.Log("JOIN CODE: " + CurrentSession.Code);
-            Debug.Log("SESSION ID: " + CurrentSession.Id);
+            Debug.Log("ONLINE SESSION CREATED | JOIN CODE: " + CurrentJoinCode);
 
             if (NetworkManager.Singleton.SceneManager == null)
             {
@@ -76,7 +78,6 @@ public class UnityServicesManager : MonoBehaviour
                 return;
             }
 
-            // Netcode loads FPS-Main on Host AND automatically syncs all joining Clients to FPS-Main
             NetworkManager.Singleton.SceneManager.LoadScene(gameplaySceneName, LoadSceneMode.Single);
         }
         catch (Exception e)
@@ -112,11 +113,10 @@ public class UnityServicesManager : MonoBehaviour
 
             await EnsureServicesInitializedAsync();
 
-            // Automatically configures Relay and starts NetworkManager.StartClient().
-            // DO NOT call SceneManager.LoadScene(1) here; Netcode syncs the scene automatically.
             CurrentSession = await MultiplayerService.Instance.JoinSessionByCodeAsync(joinCode);
+            OnJoinCodeUpdated?.Invoke(CurrentJoinCode);
 
-            Debug.Log("CLIENT: SESSION JOINED | CODE: " + CurrentSession.Code);
+            Debug.Log("CLIENT: SESSION JOINED | CODE: " + CurrentJoinCode);
         }
         catch (Exception e)
         {
@@ -142,6 +142,8 @@ public class UnityServicesManager : MonoBehaviour
         {
             Debug.LogWarning("LEAVE SESSION WARNING: " + e);
         }
+
+        OnJoinCodeUpdated?.Invoke(string.Empty);
 
         if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening)
         {

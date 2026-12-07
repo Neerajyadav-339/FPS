@@ -1,4 +1,5 @@
 using Unity.Netcode;
+using Unity.Netcode.Components;
 using UnityEngine;
 
 public class PlayerWeaponContraroll : NetworkBehaviour
@@ -20,19 +21,41 @@ public class PlayerWeaponContraroll : NetworkBehaviour
     private int ISReloadingHash;
 
     private float nextAllowedShotTime = 0f;
+    private float localNextShotTime = 0f;
 
-    void Start()
+    private void Awake()
     {
+        interctActions = new InputSystem_Actions();
         weaponAnimation = GetComponent<Animator>();
 
         ISShootingHash = Animator.StringToHash("IsShooting");
         ISHoldingWeaponHash = Animator.StringToHash("IsHoldingWeapon");
         ISReloadingHash = Animator.StringToHash("IsReloading");
+
+        // Automatically finds WeaponHolder inside the Mixamo rig if not dragged in Inspector
+        if (holder == null)
+        {
+            Transform foundHolder = FindChildRecursive(transform, "WeaponHolder");
+            if (foundHolder != null)
+            {
+                holder = foundHolder.gameObject;
+            }
+        }
     }
 
-    void Awake()
+    public Transform GetWeaponHolder()
     {
-        interctActions = new InputSystem_Actions();
+        if (holder != null)
+            return holder.transform;
+
+        Transform foundHolder = FindChildRecursive(transform, "WeaponHolder");
+        if (foundHolder != null)
+        {
+            holder = foundHolder.gameObject;
+            return holder.transform;
+        }
+
+        return transform;
     }
 
     public override void OnNetworkSpawn()
@@ -52,7 +75,13 @@ public class PlayerWeaponContraroll : NetworkBehaviour
         }
     }
 
-    void Update()
+    public override void OnDestroy()
+    {
+        base.OnDestroy();
+        interctActions?.Dispose();
+    }
+
+    private void Update()
     {
         if (!IsOwner)
             return;
@@ -75,7 +104,8 @@ public class PlayerWeaponContraroll : NetworkBehaviour
         // DROP
         if (interctActions.Player.Droup.WasPressedThisFrame() && currentWeapon != null && isHoldingWeapon)
         {
-            currentWeaponNetworkObject = currentWeapon.GetComponent<NetworkObject>();
+            if (currentWeaponNetworkObject == null)
+                currentWeaponNetworkObject = currentWeapon.GetComponent<NetworkObject>();
 
             if (currentWeaponNetworkObject != null && currentWeaponNetworkObject.IsSpawned)
             {
@@ -84,9 +114,14 @@ public class PlayerWeaponContraroll : NetworkBehaviour
         }
 
         // SHOOT
-        if (currentWeapon != null && currentWeaponScript != null && isHoldingWeapon && interctActions.Player.Attack.IsPressed())
+        if (currentWeapon != null && currentWeaponScript != null && currentWeaponNetworkObject != null &&
+            isHoldingWeapon && interctActions.Player.Attack.IsPressed())
         {
-            RequestShootRpc(currentWeaponNetworkObject.NetworkObjectId);
+            if (Time.time >= localNextShotTime)
+            {
+                localNextShotTime = Time.time + Mathf.Max(currentWeaponScript.FireRate, 0.05f);
+                RequestShootRpc(currentWeaponNetworkObject.NetworkObjectId);
+            }
 
             weaponAnimation.SetBool(ISShootingHash, true);
         }
@@ -96,10 +131,10 @@ public class PlayerWeaponContraroll : NetworkBehaviour
         }
 
         // RELOAD
-        if (currentWeapon != null && currentWeaponScript != null && isHoldingWeapon && interctActions.Player.Reload.WasPressedThisFrame())
+        if (currentWeapon != null && currentWeaponScript != null && currentWeaponNetworkObject != null &&
+            isHoldingWeapon && interctActions.Player.Reload.WasPressedThisFrame())
         {
             RequestReloadRpc(currentWeaponNetworkObject.NetworkObjectId);
-
             weaponAnimation.SetBool(ISReloadingHash, true);
         }
         else
@@ -143,7 +178,7 @@ public class PlayerWeaponContraroll : NetworkBehaviour
     {
         ulong senderID = rpcParams.Receive.SenderClientId;
 
-        if (!NetworkManager.SpawnManager.SpawnedObjects.TryGetValue( weaponNetworkObjectId, out NetworkObject weaponNetworkObject))
+        if (!NetworkManager.SpawnManager.SpawnedObjects.TryGetValue(weaponNetworkObjectId, out NetworkObject weaponNetworkObject))
         {
             Debug.LogWarning("Requested weapon not found on server!");
             return;
@@ -157,7 +192,7 @@ public class PlayerWeaponContraroll : NetworkBehaviour
             return;
         }
 
-        float distance = Vector3.Distance( playerNetworkObject.transform.position, weaponNetworkObject.transform.position);
+        float distance = Vector3.Distance(playerNetworkObject.transform.position, weaponNetworkObject.transform.position);
 
         if (distance > 3f)
         {
@@ -179,10 +214,6 @@ public class PlayerWeaponContraroll : NetworkBehaviour
             return;
         }
 
-        Debug.Log($"Client {senderID} requested weapon: " + weaponNetworkObject.name);
-
-        weaponScript.SetWeaponHolder(senderID);
-
         PlayerWeaponContraroll playerWeaponController = playerNetworkObject.GetComponent<PlayerWeaponContraroll>();
 
         if (playerWeaponController == null)
@@ -191,36 +222,49 @@ public class PlayerWeaponContraroll : NetworkBehaviour
             return;
         }
 
-        ServerPickupWeapon(weaponNetworkObject, playerWeaponController);
+        ServerPickupWeapon(weaponNetworkObject, weaponScript, playerWeaponController, senderID);
     }
 
     // =========================================================
     // SERVER PICKUP
     // =========================================================
 
-    private void ServerPickupWeapon(NetworkObject weaponNetworkObject, PlayerWeaponContraroll playerWeaponController)
+    private void ServerPickupWeapon(
+        NetworkObject weaponNetworkObject,
+        Weapons weaponScript,
+        PlayerWeaponContraroll playerWeaponController,
+        ulong senderID)
     {
         if (!IsServer)
             return;
 
-        Transform weaponHolder = playerWeaponController.holder.transform;
+        // Parent to the root Player NetworkObject; WeaponHandFollower locks it to WeaponHolder on all clients
+        if (!weaponNetworkObject.TrySetParent(playerWeaponController.NetworkObject, false))
+        {
+            Debug.LogError($"Failed to parent {weaponNetworkObject.name} to Player. Check Auto Object Parent Sync on the weapon's NetworkObject.");
+            return;
+        }
 
-        weaponNetworkObject.TrySetParent(playerWeaponController.NetworkObject);
+        weaponScript.SetWeaponHolder(senderID);
 
-        weaponNetworkObject.transform.position = weaponHolder.position;
-        weaponNetworkObject.transform.rotation = weaponHolder.rotation;
+        // Fallback if WeaponHandFollower is not yet attached to this weapon
+        if (weaponNetworkObject.GetComponent<WeaponHandFollower>() == null)
+        {
+            Transform weaponHolder = playerWeaponController.GetWeaponHolder();
+            weaponNetworkObject.transform.position = weaponHolder.position;
+            weaponNetworkObject.transform.rotation = weaponHolder.rotation;
 
-        Rigidbody weaponRigidbody = weaponNetworkObject.GetComponent<Rigidbody>();
+            Rigidbody weaponRigidbody = weaponNetworkObject.GetComponent<Rigidbody>();
+            if (weaponRigidbody != null) weaponRigidbody.isKinematic = true;
 
-        if (weaponRigidbody != null)
-            weaponRigidbody.isKinematic = true;
+            Collider weaponCollider = weaponNetworkObject.GetComponent<Collider>();
+            if (weaponCollider != null) weaponCollider.enabled = false;
+        }
 
-        Collider weaponCollider = weaponNetworkObject.GetComponent<Collider>();
-
-        if (weaponCollider != null)
-            weaponCollider.enabled = false;
-
-        ConfirmPickupRpc(weaponNetworkObject.NetworkObjectId,RpcTarget.Single(playerWeaponController.OwnerClientId,RpcTargetUse.Temp));
+        ConfirmPickupRpc(
+            weaponNetworkObject.NetworkObjectId,
+            RpcTarget.Single(playerWeaponController.OwnerClientId, RpcTargetUse.Temp)
+        );
     }
 
     // =========================================================
@@ -228,23 +272,20 @@ public class PlayerWeaponContraroll : NetworkBehaviour
     // =========================================================
 
     [Rpc(SendTo.SpecifiedInParams)]
-    private void ConfirmPickupRpc(ulong weaponNetworkObjectId,RpcParams rpcParams = default)
+    private void ConfirmPickupRpc(ulong weaponNetworkObjectId, RpcParams rpcParams = default)
     {
-        if (!NetworkManager.SpawnManager.SpawnedObjects.TryGetValue(weaponNetworkObjectId,out NetworkObject weaponNetworkObject))
+        if (!NetworkManager.SpawnManager.SpawnedObjects.TryGetValue(weaponNetworkObjectId, out NetworkObject weaponNetworkObject))
         {
             Debug.LogWarning("Picked-up weapon not found on client!");
             return;
         }
 
         currentWeapon = weaponNetworkObject.gameObject;
-
         currentWeaponNetworkObject = weaponNetworkObject;
-
         currentWeaponScript = currentWeapon.GetComponent<Weapons>();
 
         isHoldingWeapon = true;
-
-        weaponAnimation.SetBool(ISHoldingWeaponHash,true);
+        weaponAnimation.SetBool(ISHoldingWeaponHash, true);
 
         Debug.Log("Pickup confirmed for owner: " + currentWeapon.name);
     }
@@ -258,7 +299,7 @@ public class PlayerWeaponContraroll : NetworkBehaviour
     {
         ulong senderID = rpcParams.Receive.SenderClientId;
 
-        if (!NetworkManager.SpawnManager.SpawnedObjects.TryGetValue(weaponNetworkObjectId,out NetworkObject weaponNetworkObject))
+        if (!NetworkManager.SpawnManager.SpawnedObjects.TryGetValue(weaponNetworkObjectId, out NetworkObject weaponNetworkObject))
         {
             Debug.LogWarning("Drop request: weapon not found on server!");
             return;
@@ -266,33 +307,44 @@ public class PlayerWeaponContraroll : NetworkBehaviour
 
         Weapons weaponScript = weaponNetworkObject.GetComponent<Weapons>();
 
-        if (weaponScript == null)
-        {
-            Debug.LogWarning("Drop request: object is not a weapon!");
-            return;
-        }
-
-        if (!weaponScript.IsHeldBy(senderID))
+        if (weaponScript == null || !weaponScript.IsHeldBy(senderID))
         {
             Debug.LogWarning($"Client {senderID} does not hold this weapon!");
             return;
         }
 
-        Debug.Log($"Client {senderID} requested drop: " + weaponNetworkObject.name);
+        NetworkObject playerNetworkObject = NetworkManager.SpawnManager.GetPlayerNetworkObject(senderID);
 
-        weaponNetworkObject.TryRemoveParent();
-
-        Rigidbody weaponRigidbody = weaponNetworkObject.GetComponent<Rigidbody>();
-
-        if (weaponRigidbody != null)
-            weaponRigidbody.isKinematic = false;
-
-        Collider weaponCollider = weaponNetworkObject.GetComponent<Collider>();
-
-        if (weaponCollider != null)
-            weaponCollider.enabled = true;
-
+        weaponNetworkObject.TryRemoveParent(true);
         weaponScript.SetWeaponHolder(ulong.MaxValue);
+
+        // Place dropped weapon slightly in front of the player so it doesn't collide with their BoxCollider
+        if (playerNetworkObject != null)
+        {
+            Vector3 dropPos = playerNetworkObject.transform.position +
+                              playerNetworkObject.transform.forward * 1.2f +
+                              Vector3.up * 1.0f;
+            Quaternion dropRot = playerNetworkObject.transform.rotation;
+
+            NetworkTransform weaponNetTransform = weaponNetworkObject.GetComponent<NetworkTransform>();
+            if (weaponNetTransform != null && weaponNetTransform.enabled)
+            {
+                weaponNetTransform.Teleport(dropPos, dropRot, weaponNetworkObject.transform.localScale);
+            }
+            else
+            {
+                weaponNetworkObject.transform.SetPositionAndRotation(dropPos, dropRot);
+            }
+        }
+
+        if (weaponNetworkObject.GetComponent<WeaponHandFollower>() == null)
+        {
+            Rigidbody weaponRigidbody = weaponNetworkObject.GetComponent<Rigidbody>();
+            if (weaponRigidbody != null) weaponRigidbody.isKinematic = false;
+
+            Collider weaponCollider = weaponNetworkObject.GetComponent<Collider>();
+            if (weaponCollider != null) weaponCollider.enabled = true;
+        }
 
         ConfirmDropRpc(weaponNetworkObject.NetworkObjectId, RpcTarget.Single(senderID, RpcTargetUse.Temp));
     }
@@ -302,7 +354,7 @@ public class PlayerWeaponContraroll : NetworkBehaviour
     // =========================================================
 
     [Rpc(SendTo.SpecifiedInParams)]
-    private void ConfirmDropRpc(ulong weaponNetworkObjectId,RpcParams rpcParams = default)
+    private void ConfirmDropRpc(ulong weaponNetworkObjectId, RpcParams rpcParams = default)
     {
         if (currentWeaponNetworkObject != null && currentWeaponNetworkObject.NetworkObjectId == weaponNetworkObjectId)
         {
@@ -311,8 +363,7 @@ public class PlayerWeaponContraroll : NetworkBehaviour
             currentWeaponNetworkObject = null;
 
             isHoldingWeapon = false;
-
-            weaponAnimation.SetBool(ISHoldingWeaponHash,false);
+            weaponAnimation.SetBool(ISHoldingWeaponHash, false);
 
             Debug.Log("Drop confirmed for owner.");
         }
@@ -323,37 +374,22 @@ public class PlayerWeaponContraroll : NetworkBehaviour
     // =========================================================
 
     [Rpc(SendTo.Server)]
-    private void RequestShootRpc(ulong weaponNetworkObjectId,RpcParams rpcParams = default)
+    private void RequestShootRpc(ulong weaponNetworkObjectId, RpcParams rpcParams = default)
     {
         ulong senderID = rpcParams.Receive.SenderClientId;
 
-        if (!NetworkManager.SpawnManager.SpawnedObjects.TryGetValue(weaponNetworkObjectId,out NetworkObject weaponNetworkObject))
-        {
-            Debug.LogWarning("Shoot request: weapon not found on server!");
+        if (!NetworkManager.SpawnManager.SpawnedObjects.TryGetValue(weaponNetworkObjectId, out NetworkObject weaponNetworkObject))
             return;
-        }
 
         Weapons weaponScript = weaponNetworkObject.GetComponent<Weapons>();
 
-        if (weaponScript == null)
-        {
-            Debug.LogWarning("Shoot request: object is not a weapon!");
+        if (weaponScript == null || !weaponScript.IsHeldBy(senderID))
             return;
-        }
-
-        if (!weaponScript.IsHeldBy(senderID))
-        {
-            Debug.LogWarning($"Client {senderID} does not hold this weapon!");
-            return;
-        }
 
         if (Time.time < nextAllowedShotTime)
             return;
 
         nextAllowedShotTime = Time.time + weaponScript.FireRate;
-
-        Debug.Log($"SERVER SHOOT ACCEPTED: Client {senderID} fired " + weaponNetworkObject.name);
-
         weaponScript.Shoot();
     }
 
@@ -362,37 +398,31 @@ public class PlayerWeaponContraroll : NetworkBehaviour
     // =========================================================
 
     [Rpc(SendTo.Server)]
-    private void RequestReloadRpc(ulong weaponNetworkObjectId,RpcParams rpcParams = default)
+    private void RequestReloadRpc(ulong weaponNetworkObjectId, RpcParams rpcParams = default)
     {
         ulong senderID = rpcParams.Receive.SenderClientId;
 
-        if (!NetworkManager.SpawnManager.SpawnedObjects.TryGetValue(weaponNetworkObjectId,out NetworkObject weaponNetworkObject))
-        {
-            Debug.LogWarning("Reload request: weapon not found on server!");
+        if (!NetworkManager.SpawnManager.SpawnedObjects.TryGetValue(weaponNetworkObjectId, out NetworkObject weaponNetworkObject))
             return;
-        }
 
         Weapons weaponScript = weaponNetworkObject.GetComponent<Weapons>();
 
-        if (weaponScript == null)
-        {
-            Debug.LogWarning("Reload request: object is not a weapon!");
+        if (weaponScript == null || !weaponScript.IsHeldBy(senderID))
             return;
-        }
-
-        if (!weaponScript.IsHeldBy(senderID))
-        {
-            Debug.LogWarning($"Client {senderID} does not hold this weapon!");
-            return;
-        }
 
         if (weaponScript.CurrentAmmo >= weaponScript.MagazineSize)
-        {
             return;
-        }
-
-        Debug.Log($"SERVER RELOAD ACCEPTED: Client {senderID} reloading " + weaponNetworkObject.name);
 
         weaponScript.Reload();
+    }
+
+    private Transform FindChildRecursive(Transform root, string targetName)
+    {
+        foreach (Transform child in root.GetComponentsInChildren<Transform>(true))
+        {
+            if (child.name == targetName)
+                return child;
+        }
+        return null;
     }
 }

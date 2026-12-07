@@ -36,12 +36,13 @@ public class ClientAutoStart : MonoBehaviour
 
             Debug.Log("CLIENT: AUTHENTICATION SUCCESS");
 
-            var session =
-                await MultiplayerService.Instance.JoinSessionByCodeAsync(joinCode);
+            var session = await MultiplayerService.Instance.JoinSessionByCodeAsync(joinCode);
 
             Debug.Log("CLIENT: SESSION JOINED");
             Debug.Log("CLIENT: SESSION ID: " + session.Id);
             Debug.Log("CLIENT: JOIN CODE: " + session.Code);
+
+            Debug.Log("CLIENT: SESSION NETWORK STATE: " + session.Network.State);
 
             SceneManager.LoadScene(1);
         }

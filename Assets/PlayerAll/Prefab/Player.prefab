@@ -185,7 +185,6 @@ MonoBehaviour:
   mouseSensitivity: 100
   heightCamara: 2
   distanceCamara: 3
-  player: {fileID: 1689174463560513569}
   xRotation: 0
   yRotation: 0
 --- !u!1001 &1223745742524522442
@@ -450,7 +449,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.Components.NetworkRigidbody
   ShowTopMostFoldoutHeaderGroup: 1
   NetworkRigidbodyBaseExpanded: 0
-  UseRigidBodyForMotion: 0
+  UseRigidBodyForMotion: 1
   AutoUpdateKinematicState: 1
   AutoSetKinematicOnDespawn: 1
 --- !u!114 &6614287430933953436

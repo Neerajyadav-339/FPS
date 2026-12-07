@@ -7,6 +7,7 @@ using Unity.Services.Multiplayer;
 public class UnityServicesManager : MonoBehaviour
 {
 #if UNITY_EDITOR
+
     private async void Start()
     {
         try
@@ -34,11 +35,14 @@ public class UnityServicesManager : MonoBehaviour
             Debug.Log("JOIN CODE: " + session.Code);
             Debug.Log("SESSION ID: " + session.Id);
             Debug.Log("IS HOST: " + session.IsHost);
+
+            Debug.Log("SESSION NETWORK STATE: " + session.Network.State);
         }
         catch (Exception e)
         {
             Debug.LogError("HOST SESSION ERROR: " + e);
         }
     }
+
 #endif
 }

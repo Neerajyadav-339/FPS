@@ -44,10 +44,19 @@ public class PlayerMovementScript : NetworkBehaviour
 
     public override void OnNetworkSpawn()
     {
+        Debug.Log( 
+            "PLAYER SPAWNED | " +
+            "OwnerClientId: " + OwnerClientId +
+            " | IsOwner: " + IsOwner +
+            " | IsServer: " + IsServer +
+            " | LocalClientId: " + NetworkManager.Singleton.LocalClientId
+        );
+
         if (IsOwner)
         {
             playerControlles.Enable();
-            Debug.Log("Player controls enabled for owner.");
+
+            Debug.Log("MOVEMENT INPUT ENABLED FOR CLIENT: " + NetworkManager.Singleton.LocalClientId);
         }
     }
 
@@ -67,6 +76,16 @@ public class PlayerMovementScript : NetworkBehaviour
 
         Vector2 playerInput = playerControlles.Player.Move.ReadValue<Vector2>();
 
+        // TEMPORARY GAMEPAD DEBUG
+        if (Time.frameCount % 120 == 0)
+        {
+            Debug.Log(
+                "GAMEPAD CHECK | Devices: " +
+                UnityEngine.InputSystem.InputSystem.devices.Count +
+                " | Gamepad: " +
+                (UnityEngine.InputSystem.Gamepad.current != null)
+            );
+        }
         // Movement standing / walking
         if (isStanding)
         {
@@ -142,6 +161,7 @@ public class PlayerMovementScript : NetworkBehaviour
 
     public virtual void CharMovement()
     {
+ 
         Vector2 playerInput = playerControlles.Player.Move.ReadValue<Vector2>();
 
         float horizontalInput = playerInput.x;
@@ -171,6 +191,12 @@ public class PlayerMovementScript : NetworkBehaviour
 
     public void PSprint()
     {
+        Debug.Log(
+    "SPRINT | OwnerID: " +
+    OwnerClientId +
+    " | LocalID: " +
+    NetworkManager.Singleton.LocalClientId
+);
         Vector2 playerInput = playerControlles.Player.Move.ReadValue<Vector2>();
 
         float horizontalInput = playerInput.x;

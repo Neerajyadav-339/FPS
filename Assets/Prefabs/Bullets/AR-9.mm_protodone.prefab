@@ -4968,8 +4968,8 @@ GameObject:
   - component: {fileID: 8089144712751739303}
   - component: {fileID: 5243757851871202023}
   - component: {fileID: 3711452910183031775}
-  - component: {fileID: 2063422051380751341}
   - component: {fileID: -7755421428718289404}
+  - component: {fileID: 2063422051380751341}
   - component: {fileID: -7370441425456935649}
   - component: {fileID: -7449944226926005211}
   m_Layer: 0
@@ -5046,19 +5046,6 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
---- !u!114 &2063422051380751341
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8400648052712678761}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c568fac2692f6ed44ac9ee7ca41c967b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ArBullet
-  bulletSpeed: 75
 --- !u!114 &-7755421428718289404
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5086,6 +5073,21 @@ MonoBehaviour:
   AutoObjectParentSync: 1
   SyncOwnerTransformWhenParented: 1
   AllowOwnerToParent: 0
+--- !u!114 &2063422051380751341
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8400648052712678761}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c568fac2692f6ed44ac9ee7ca41c967b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ArBullet
+  ShowTopMostFoldoutHeaderGroup: 1
+  bulletSpeed: 75
+  bulletLifeSP: 8
 --- !u!114 &-7370441425456935649
 MonoBehaviour:
   m_ObjectHideFlags: 0

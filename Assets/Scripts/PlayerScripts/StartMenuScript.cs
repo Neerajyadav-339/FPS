@@ -1,25 +1,20 @@
 using UnityEngine;
-using UnityEngine.SceneManagement;
 #if UNITY_EDITOR
 using UnityEditor;
 #endif
 
 public class StartMenuScript : MonoBehaviour
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-        
-    }
     public void StartGame()
     {
-        SceneManager.LoadScene(1);
+        if (UnityServicesManager.Instance != null)
+        {
+            UnityServicesManager.Instance.StartHostSession();
+        }
+        else
+        {
+            Debug.LogError("UnityServicesManager is missing from Scene 0 (Start-Menu)!");
+        }
     }
 
     public void QuitGame()
@@ -27,8 +22,7 @@ public class StartMenuScript : MonoBehaviour
 #if UNITY_EDITOR
         EditorApplication.isPlaying = false;
 #else
-    Application.Quit();
+        Application.Quit();
 #endif
     }
-
 }

@@ -9,12 +9,11 @@ public class PlayerMovementScript : NetworkBehaviour
     public float jumpForce = 5f;
     public float sprintSpeed = 10f;
     public Rigidbody playerRB;
-    public bool isoffGround = true;
-    public bool isCrouching = true;
+    public bool isoffGround = false;
+    public bool isCrouching = false;
     public bool isStanding = true;
-    public bool isProne = true;
+    public bool isProne = false;
 
-    // Animator parameter hashes for performance optimization
     private int jumpHash;
     private int speedHash;
     private int staticHash;
@@ -23,8 +22,9 @@ public class PlayerMovementScript : NetworkBehaviour
     private int crouchHash;
     private int proneHash;
 
-    void Start()
+    private void Awake()
     {
+        playerControlles = new InputSystem_Actions();
         playerRB = GetComponent<Rigidbody>();
         playerAnimection = GetComponent<Animator>();
 
@@ -37,26 +37,31 @@ public class PlayerMovementScript : NetworkBehaviour
         proneHash = Animator.StringToHash("Prone_b");
     }
 
-    void Awake()
-    {
-        playerControlles = new InputSystem_Actions();
-    }
-
     public override void OnNetworkSpawn()
     {
-        Debug.Log( 
-            "PLAYER SPAWNED | " +
-            "OwnerClientId: " + OwnerClientId +
-            " | IsOwner: " + IsOwner +
-            " | IsServer: " + IsServer +
-            " | LocalClientId: " + NetworkManager.Singleton.LocalClientId
+        Debug.Log(
+            $"PLAYER SPAWNED | OwnerClientId: {OwnerClientId} | IsOwner: {IsOwner} | IsServer: {IsServer} | LocalClientId: {NetworkManager.Singleton.LocalClientId}"
         );
 
         if (IsOwner)
         {
             playerControlles.Enable();
 
-            Debug.Log("MOVEMENT INPUT ENABLED FOR CLIENT: " + NetworkManager.Singleton.LocalClientId);
+            // Ensure physics is active for the owning player (especially on Android client)
+            if (playerRB != null)
+            {
+                playerRB.isKinematic = false;
+            }
+        }
+        else
+        {
+            playerControlles.Disable();
+
+            // Remote players are driven by OwnerNetworkTransform, not local physics
+            if (playerRB != null)
+            {
+                playerRB.isKinematic = true;
+            }
         }
     }
 
@@ -68,34 +73,33 @@ public class PlayerMovementScript : NetworkBehaviour
         }
     }
 
-    void Update()
+    public override void OnDestroy()
     {
-        // Only the owning client controls this player
+        base.OnDestroy();
+        playerControlles?.Dispose();
+    }
+
+    private void Update()
+    {
         if (!IsOwner)
             return;
 
         Vector2 playerInput = playerControlles.Player.Move.ReadValue<Vector2>();
 
-        // TEMPORARY GAMEPAD DEBUG
         if (Time.frameCount % 120 == 0)
         {
-            Debug.Log(
-                "GAMEPAD CHECK | Devices: " +
-                UnityEngine.InputSystem.InputSystem.devices.Count +
-                " | Gamepad: " +
-                (UnityEngine.InputSystem.Gamepad.current != null)
-            );
+            Debug.Log($"MOVE INPUT CHECK | OwnerID: {OwnerClientId} | Move: {playerInput}");
         }
-        // Movement standing / walking
+
         if (isStanding)
         {
             if (playerControlles.Player.Sprint.IsPressed())
             {
-                PSprint();
+                PSprint(playerInput);
             }
             else
             {
-                CharMovement();
+                CharMovement(playerInput);
             }
 
             isCrouching = false;
@@ -106,10 +110,9 @@ public class PlayerMovementScript : NetworkBehaviour
         }
         else if (isCrouching)
         {
-            // Movement crouch walking
             if (playerControlles.Player.Crouch.IsPressed())
             {
-                CrouchWalk();
+                CrouchWalk(playerInput);
                 playerAnimection.SetBool(crouchHash, true);
             }
             else
@@ -122,10 +125,9 @@ public class PlayerMovementScript : NetworkBehaviour
         }
         else if (isProne)
         {
-            // Movement prone walking
             if (playerControlles.Player.Prone.IsPressed())
             {
-                ProneMovement();
+                ProneMovement(playerInput);
                 playerAnimection.SetBool(proneHash, true);
             }
             else
@@ -159,22 +161,13 @@ public class PlayerMovementScript : NetworkBehaviour
         WalkingBool();
     }
 
-    public virtual void CharMovement()
+    public virtual void CharMovement(Vector2 playerInput)
     {
- 
-        Vector2 playerInput = playerControlles.Player.Move.ReadValue<Vector2>();
-
-        float horizontalInput = playerInput.x;
-        float verticalInput = playerInput.y;
-
         Vector3 playermoveDirection =
-            transform.forward * verticalInput +
-            transform.right * horizontalInput;
+            transform.forward * playerInput.y +
+            transform.right * playerInput.x;
 
-        transform.Translate(
-            playermoveDirection * moveSpeed * Time.deltaTime,
-            Space.World
-        );
+        transform.Translate(playermoveDirection * moveSpeed * Time.deltaTime, Space.World);
 
         playerAnimection.SetFloat(speedHash, playerInput.magnitude);
         playerAnimection.SetBool(staticHash, false);
@@ -182,40 +175,28 @@ public class PlayerMovementScript : NetworkBehaviour
 
     public void Jump()
     {
-        playerRB.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
+        if (playerRB != null)
+        {
+            playerRB.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
+        }
 
         playerAnimection.SetBool(jumpHash, true);
-
         isoffGround = true;
     }
 
-    public void PSprint()
+    public void PSprint(Vector2 playerInput)
     {
-        Debug.Log(
-    "SPRINT | OwnerID: " +
-    OwnerClientId +
-    " | LocalID: " +
-    NetworkManager.Singleton.LocalClientId
-);
-        Vector2 playerInput = playerControlles.Player.Move.ReadValue<Vector2>();
-
-        float horizontalInput = playerInput.x;
-        float verticalInput = playerInput.y;
-
         Vector3 moveDirection =
-            transform.forward * verticalInput +
-            transform.right * horizontalInput;
+            transform.forward * playerInput.y +
+            transform.right * playerInput.x;
 
-        transform.Translate(
-            moveDirection * sprintSpeed * Time.deltaTime,
-            Space.World
-        );
+        transform.Translate(moveDirection * sprintSpeed * Time.deltaTime, Space.World);
 
         playerAnimection.SetFloat(speedHash, 10f);
         playerAnimection.SetBool(staticHash, false);
     }
 
-    public void OnCollisionEnter(Collision collision)
+    private void OnCollisionEnter(Collision collision)
     {
         if (!IsOwner)
             return;
@@ -236,41 +217,25 @@ public class PlayerMovementScript : NetworkBehaviour
         playerAnimection.SetBool(takeingDamageHash, true);
     }
 
-    public void CrouchWalk()
+    public void CrouchWalk(Vector2 playerInput)
     {
-        Vector2 playerInput = playerControlles.Player.Move.ReadValue<Vector2>();
-
-        float horizontalInput = playerInput.x;
-        float verticalInput = playerInput.y;
-
         Vector3 moveDirection =
-            transform.forward * verticalInput +
-            transform.right * horizontalInput;
+            transform.forward * playerInput.y +
+            transform.right * playerInput.x;
 
-        transform.Translate(
-            moveDirection * (moveSpeed / 2) * Time.deltaTime,
-            Space.World
-        );
+        transform.Translate(moveDirection * (moveSpeed / 2f) * Time.deltaTime, Space.World);
 
         playerAnimection.SetFloat(speedHash, playerInput.magnitude);
         playerAnimection.SetBool(staticHash, false);
     }
 
-    public void ProneMovement()
+    public void ProneMovement(Vector2 playerInput)
     {
-        Vector2 playerInput = playerControlles.Player.Move.ReadValue<Vector2>();
-
-        float horizontalInput = playerInput.x;
-        float verticalInput = playerInput.y;
-
         Vector3 moveDirection =
-            transform.forward * verticalInput +
-            transform.right * horizontalInput;
+            transform.forward * playerInput.y +
+            transform.right * playerInput.x;
 
-        transform.Translate(
-            moveDirection * (moveSpeed / 4) * Time.deltaTime,
-            Space.World
-        );
+        transform.Translate(moveDirection * (moveSpeed / 4f) * Time.deltaTime, Space.World);
 
         playerAnimection.SetBool(staticHash, false);
     }

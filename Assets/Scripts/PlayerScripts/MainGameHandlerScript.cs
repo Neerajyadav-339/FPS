@@ -1,6 +1,6 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
-
+using Unity.Netcode;
 #if UNITY_EDITOR
 using UnityEditor;
 #endif
@@ -9,27 +9,32 @@ public class MainGameHandlerScript : MonoBehaviour
 {
     public GameObject menuPanel;
 
-    void Start()
+    private void Start()
     {
         if (menuPanel != null)
         {
             CloseMenuPanel();
         }
-        else { }
-    }
-
-    void Update()
-    {
     }
 
     public void ReturnToMainMenu()
     {
-        SceneManager.LoadScene(0);
+        if (UnityServicesManager.Instance != null)
+        {
+            UnityServicesManager.Instance.LeaveSessionAndReturnToMenu();
+        }
+        else
+        {
+            SceneManager.LoadScene(0);
+        }
     }
 
     public void RestartGame()
     {
-        SceneManager.LoadScene(1);
+        if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsHost)
+        {
+            NetworkManager.Singleton.SceneManager.LoadScene("FPS-Main", LoadSceneMode.Single);
+        }
     }
 
     public void QuitGame()
@@ -43,11 +48,11 @@ public class MainGameHandlerScript : MonoBehaviour
 
     public void MenuPanel()
     {
-        menuPanel.SetActive(true);
+        if (menuPanel != null) menuPanel.SetActive(true);
     }
 
     public void CloseMenuPanel()
     {
-        menuPanel.SetActive(false);
+        if (menuPanel != null) menuPanel.SetActive(false);
     }
 }

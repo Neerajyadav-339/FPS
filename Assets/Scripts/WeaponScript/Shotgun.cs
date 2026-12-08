@@ -40,6 +40,12 @@ public class Shotgun : Weapons
         Quaternion pelletRot = transform.rotation * Quaternion.Euler(-pelletPosx, pelletPosx, 0f);
 
         GameObject pellet = Instantiate(shotgunPellet, bulletFirePos.position, pelletRot);
+        NetworkObject shooterObj = NetworkManager.SpawnManager.GetPlayerNetworkObject(CurrentHolderClientId);
+        ShotgunAmmo pelletScript = pellet.GetComponent<ShotgunAmmo>();
+        if (pelletScript != null)
+        {
+            pelletScript.InitPellet(Damage, CurrentHolderClientId, shooterObj != null ? shooterObj.gameObject : null);
+        }
         NetworkObject pelletNetObj = pellet.GetComponent<NetworkObject>();
         if (pelletNetObj != null)
         {

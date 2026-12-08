@@ -24,13 +24,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1925059663581593206}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.6209936, y: -0.23679715, z: 0.21201366, w: 0.7164805}
+  m_LocalRotation: {x: 0.6285174, y: 0.060617574, z: -0.037492562, w: 0.77452296}
   m_LocalPosition: {x: -0.06, y: 0.2, z: 0.047}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 670528982943916034}
-  m_LocalEulerAnglesHint: {x: 82, y: -33.1, z: 4}
+  m_LocalEulerAnglesHint: {x: 78, y: 13, z: 5}
 --- !u!1 &6212471153752858663
 GameObject:
   m_ObjectHideFlags: 0
@@ -183,6 +183,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerCamaraControll
   ShowTopMostFoldoutHeaderGroup: 1
   mouseSensitivity: 100
+  touchSensitivity: 0.2
   heightCamara: 2
   distanceCamara: 3
   xRotation: 0
@@ -281,6 +282,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 046e3509cb79e8a4b8cc8a10442522a7, type: 3}
       insertIndex: -1
       addedObject: {fileID: 7300863474429425938}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 046e3509cb79e8a4b8cc8a10442522a7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: -4496488038154514268}
   m_SourcePrefab: {fileID: 100100000, guid: 046e3509cb79e8a4b8cc8a10442522a7, type: 3}
 --- !u!4 &670528982943916034 stripped
 Transform:
@@ -577,3 +581,19 @@ MonoBehaviour:
       Synchronize: 1
       ParameterType: 4
   AnimatorParametersExpanded: 0
+--- !u!114 &-4496488038154514268
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2034210401077371547}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 560163e8e9c03b9489840ab731c83dc7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
+  ShowTopMostFoldoutHeaderGroup: 1
+  maxHealth: 250
+  respawnDelay: 3
+  visualRoot: {fileID: 0}

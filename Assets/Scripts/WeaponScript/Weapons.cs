@@ -121,8 +121,9 @@ public abstract class Weapons : NetworkBehaviour
     public bool IsBeingHeld()
     {
         return networkWeaponHolderClientId.Value != ulong.MaxValue;
-    }
 
+    }
+    public ulong CurrentHolderClientId => networkWeaponHolderClientId.Value;
     public void SetWeaponHolder(ulong clientId)
     {
         if (IsServer)

@@ -37,6 +37,12 @@ public class SMG : Weapons
             bulletFirePos.position,
             transform.rotation * Quaternion.Euler(0f, 180f, 0f)
         );
+        NetworkObject shooterObj = NetworkManager.SpawnManager.GetPlayerNetworkObject(CurrentHolderClientId);
+        ArBullet arBullet = bullet.GetComponent<ArBullet>();
+        if (arBullet != null)
+        {
+            arBullet.InitBullet(Damage, CurrentHolderClientId, shooterObj != null ? shooterObj.gameObject : null);
+        }
 
         NetworkObject bulletNetworkObject = bullet.GetComponent<NetworkObject>();
         if (bulletNetworkObject != null)

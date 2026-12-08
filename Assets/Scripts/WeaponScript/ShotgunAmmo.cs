@@ -19,6 +19,9 @@ public class ShotgunAmmo : NetworkBehaviour
     [SerializeField] private float shellLifeSP = 5.0f;
     [SerializeField] private float pelletLifeSP = 8.0f;
 
+    private float pelletDamage = 50f;
+    private ulong shooterClientId = ulong.MaxValue;
+
     private NetworkTransform networkTransform;
     private bool isDespawning = false;
 
@@ -33,9 +36,31 @@ public class ShotgunAmmo : NetworkBehaviour
             shellRB = GetComponent<Rigidbody>();
     }
 
+    public void InitPellet(float damage, ulong attackerClientId, GameObject shooterRoot = null)
+    {
+        pelletDamage = damage;
+        shooterClientId = attackerClientId;
+
+        if (shooterRoot != null)
+        {
+            Collider[] bulletColliders = GetComponentsInChildren<Collider>();
+            Collider[] shooterColliders = shooterRoot.GetComponentsInChildren<Collider>();
+
+            foreach (var bCol in bulletColliders)
+            {
+                foreach (var sCol in shooterColliders)
+                {
+                    if (bCol != null && sCol != null)
+                    {
+                        Physics.IgnoreCollision(bCol, sCol, true);
+                    }
+                }
+            }
+        }
+    }
+
     private void Start()
     {
-        // Cosmetic shells are spawned locally via RPC (not NetworkObjects)
         if (ammoPart == Ammoparts.Shell && !IsSpawned)
         {
             AmmoShell();
@@ -80,12 +105,22 @@ public class ShotgunAmmo : NetworkBehaviour
 
     public void OnCollisionEnter(Collision collision)
     {
-        // Cosmetic local shells don't deal damage
         if (ammoPart == Ammoparts.Shell)
             return;
 
         if (!IsServer || isDespawning)
             return;
+
+        PlayerHealth hitPlayer = collision.gameObject.GetComponentInParent<PlayerHealth>();
+        if (hitPlayer != null)
+        {
+            if (hitPlayer.OwnerClientId == shooterClientId)
+                return;
+
+            hitPlayer.TakeDamage(pelletDamage, shooterClientId);
+            DespawnSelf();
+            return;
+        }
 
         if (collision.gameObject.CompareTag("WildAnimal"))
         {

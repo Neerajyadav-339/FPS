@@ -4971,7 +4971,6 @@ GameObject:
   - component: {fileID: -7755421428718289404}
   - component: {fileID: 2063422051380751341}
   - component: {fileID: -7370441425456935649}
-  - component: {fileID: -7449944226926005211}
   m_Layer: 0
   m_Name: AR-9.mm_protodone
   m_TagString: Ammo
@@ -5134,23 +5133,6 @@ MonoBehaviour:
   SwitchTransformSpaceWhenParented: 0
   Interpolate: 1
   SlerpPosition: 0
---- !u!114 &-7449944226926005211
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8400648052712678761}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f6c0be61502bb534f922ebb746851216, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.Components.NetworkRigidbody
-  ShowTopMostFoldoutHeaderGroup: 1
-  NetworkRigidbodyBaseExpanded: 0
-  UseRigidBodyForMotion: 0
-  AutoUpdateKinematicState: 1
-  AutoSetKinematicOnDespawn: 1
 --- !u!1001 &1287798864114663691
 PrefabInstance:
   m_ObjectHideFlags: 0

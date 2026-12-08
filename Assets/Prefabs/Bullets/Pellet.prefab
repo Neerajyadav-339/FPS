@@ -154,12 +154,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 627df19879244e84da2ee9d000ed0fb2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShotgunAmmo
+  ShowTopMostFoldoutHeaderGroup: 1
   ammoPart: 1
   shellSpeed: 0
   pelletForce: 80
   pelletRB: {fileID: 8797471036264754756}
   shellRB: {fileID: 0}
   shellLifeSP: 5
+  pelletLifeSP: 8
 --- !u!1 &829915425571087887
 GameObject:
   m_ObjectHideFlags: 0
@@ -314,12 +316,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 627df19879244e84da2ee9d000ed0fb2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShotgunAmmo
+  ShowTopMostFoldoutHeaderGroup: 1
   ammoPart: 1
   shellSpeed: 0
   pelletForce: 80
   pelletRB: {fileID: 4957149813914644823}
   shellRB: {fileID: 0}
   shellLifeSP: 5
+  pelletLifeSP: 8
 --- !u!1 &946911015414897486
 GameObject:
   m_ObjectHideFlags: 0
@@ -476,12 +480,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 627df19879244e84da2ee9d000ed0fb2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShotgunAmmo
+  ShowTopMostFoldoutHeaderGroup: 1
   ammoPart: 1
   shellSpeed: 0
   pelletForce: 80
   pelletRB: {fileID: 3319083763631755406}
   shellRB: {fileID: 0}
   shellLifeSP: 5
+  pelletLifeSP: 8
 --- !u!1 &1897260138897540212
 GameObject:
   m_ObjectHideFlags: 0
@@ -635,12 +641,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 627df19879244e84da2ee9d000ed0fb2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShotgunAmmo
+  ShowTopMostFoldoutHeaderGroup: 1
   ammoPart: 1
   shellSpeed: 0
   pelletForce: 80
   pelletRB: {fileID: 3176788883132080155}
   shellRB: {fileID: 0}
   shellLifeSP: 5
+  pelletLifeSP: 8
 --- !u!1 &1942980144995394650
 GameObject:
   m_ObjectHideFlags: 0
@@ -794,12 +802,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 627df19879244e84da2ee9d000ed0fb2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShotgunAmmo
+  ShowTopMostFoldoutHeaderGroup: 1
   ammoPart: 1
   shellSpeed: 0
   pelletForce: 80
   pelletRB: {fileID: 5622247217488856436}
   shellRB: {fileID: 0}
   shellLifeSP: 5
+  pelletLifeSP: 8
 --- !u!1 &2000473196003953461
 GameObject:
   m_ObjectHideFlags: 0
@@ -954,12 +964,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 627df19879244e84da2ee9d000ed0fb2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShotgunAmmo
+  ShowTopMostFoldoutHeaderGroup: 1
   ammoPart: 1
   shellSpeed: 0
   pelletForce: 80
   pelletRB: {fileID: 8569024526196515794}
   shellRB: {fileID: 0}
   shellLifeSP: 5
+  pelletLifeSP: 8
 --- !u!1 &2527386943389848628
 GameObject:
   m_ObjectHideFlags: 0
@@ -1113,12 +1125,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 627df19879244e84da2ee9d000ed0fb2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShotgunAmmo
+  ShowTopMostFoldoutHeaderGroup: 1
   ammoPart: 1
   shellSpeed: 0
   pelletForce: 80
   pelletRB: {fileID: 2425607961519864653}
   shellRB: {fileID: 0}
   shellLifeSP: 5
+  pelletLifeSP: 8
 --- !u!1 &3958602039593437271
 GameObject:
   m_ObjectHideFlags: 0
@@ -1272,12 +1286,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 627df19879244e84da2ee9d000ed0fb2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShotgunAmmo
+  ShowTopMostFoldoutHeaderGroup: 1
   ammoPart: 1
   shellSpeed: 0
   pelletForce: 80
   pelletRB: {fileID: 3496488036216534808}
   shellRB: {fileID: 0}
   shellLifeSP: 5
+  pelletLifeSP: 8
 --- !u!1 &5090393276914120911
 GameObject:
   m_ObjectHideFlags: 0
@@ -1433,12 +1449,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 627df19879244e84da2ee9d000ed0fb2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShotgunAmmo
+  ShowTopMostFoldoutHeaderGroup: 1
   ammoPart: 1
   shellSpeed: 0
   pelletForce: 80
   pelletRB: {fileID: 7566621195597694982}
   shellRB: {fileID: 0}
   shellLifeSP: 5
+  pelletLifeSP: 8
 --- !u!1 &5267247196354339110
 GameObject:
   m_ObjectHideFlags: 0
@@ -1594,12 +1612,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 627df19879244e84da2ee9d000ed0fb2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShotgunAmmo
+  ShowTopMostFoldoutHeaderGroup: 1
   ammoPart: 1
   shellSpeed: 0
   pelletForce: 80
   pelletRB: {fileID: 3153643940162210471}
   shellRB: {fileID: 0}
   shellLifeSP: 5
+  pelletLifeSP: 8
 --- !u!1 &6225791967250753427
 GameObject:
   m_ObjectHideFlags: 0
@@ -1613,10 +1633,9 @@ GameObject:
   - component: {fileID: 7901372089180042984}
   - component: {fileID: 2808896118579445586}
   - component: {fileID: 7608453042991441943}
-  - component: {fileID: 5340100032547582609}
   - component: {fileID: -7829403158276272083}
+  - component: {fileID: 5340100032547582609}
   - component: {fileID: -3819799338628394343}
-  - component: {fileID: 6159549154848917243}
   m_Layer: 0
   m_Name: Pellet
   m_TagString: Ammo
@@ -1750,24 +1769,6 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
---- !u!114 &5340100032547582609
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6225791967250753427}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 627df19879244e84da2ee9d000ed0fb2, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ShotgunAmmo
-  ammoPart: 1
-  shellSpeed: 0
-  pelletForce: 80
-  pelletRB: {fileID: 7608453042991441943}
-  shellRB: {fileID: 0}
-  shellLifeSP: 5
 --- !u!114 &-7829403158276272083
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1795,6 +1796,26 @@ MonoBehaviour:
   AutoObjectParentSync: 1
   SyncOwnerTransformWhenParented: 1
   AllowOwnerToParent: 0
+--- !u!114 &5340100032547582609
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6225791967250753427}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 627df19879244e84da2ee9d000ed0fb2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ShotgunAmmo
+  ShowTopMostFoldoutHeaderGroup: 1
+  ammoPart: 1
+  shellSpeed: 0
+  pelletForce: 80
+  pelletRB: {fileID: 7608453042991441943}
+  shellRB: {fileID: 0}
+  shellLifeSP: 5
+  pelletLifeSP: 8
 --- !u!114 &-3819799338628394343
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1841,23 +1862,6 @@ MonoBehaviour:
   SwitchTransformSpaceWhenParented: 0
   Interpolate: 1
   SlerpPosition: 0
---- !u!114 &6159549154848917243
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6225791967250753427}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f6c0be61502bb534f922ebb746851216, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.Components.NetworkRigidbody
-  ShowTopMostFoldoutHeaderGroup: 1
-  NetworkRigidbodyBaseExpanded: 0
-  UseRigidBodyForMotion: 0
-  AutoUpdateKinematicState: 1
-  AutoSetKinematicOnDespawn: 1
 --- !u!1 &6251683564085056495
 GameObject:
   m_ObjectHideFlags: 0
@@ -6847,12 +6851,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 627df19879244e84da2ee9d000ed0fb2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShotgunAmmo
+  ShowTopMostFoldoutHeaderGroup: 1
   ammoPart: 1
   shellSpeed: 0
   pelletForce: 80
   pelletRB: {fileID: 4229269993447199650}
   shellRB: {fileID: 0}
   shellLifeSP: 5
+  pelletLifeSP: 8
 --- !u!1 &7159270262886912801
 GameObject:
   m_ObjectHideFlags: 0
@@ -7007,12 +7013,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 627df19879244e84da2ee9d000ed0fb2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShotgunAmmo
+  ShowTopMostFoldoutHeaderGroup: 1
   ammoPart: 1
   shellSpeed: 0
   pelletForce: 80
   pelletRB: {fileID: 723861844767945297}
   shellRB: {fileID: 0}
   shellLifeSP: 5
+  pelletLifeSP: 8
 --- !u!1 &7662371051221945823
 GameObject:
   m_ObjectHideFlags: 0
@@ -7166,12 +7174,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 627df19879244e84da2ee9d000ed0fb2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShotgunAmmo
+  ShowTopMostFoldoutHeaderGroup: 1
   ammoPart: 1
   shellSpeed: 0
   pelletForce: 80
   pelletRB: {fileID: 7850184430960323158}
   shellRB: {fileID: 0}
   shellLifeSP: 5
+  pelletLifeSP: 8
 --- !u!1 &7815760892414483805
 GameObject:
   m_ObjectHideFlags: 0
@@ -7325,12 +7335,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 627df19879244e84da2ee9d000ed0fb2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShotgunAmmo
+  ShowTopMostFoldoutHeaderGroup: 1
   ammoPart: 1
   shellSpeed: 0
   pelletForce: 80
   pelletRB: {fileID: 3666834123898043190}
   shellRB: {fileID: 0}
   shellLifeSP: 5
+  pelletLifeSP: 8
 --- !u!1 &8733316431575733954
 GameObject:
   m_ObjectHideFlags: 0
@@ -7484,12 +7496,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 627df19879244e84da2ee9d000ed0fb2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShotgunAmmo
+  ShowTopMostFoldoutHeaderGroup: 1
   ammoPart: 1
   shellSpeed: 0
   pelletForce: 80
   pelletRB: {fileID: 5960477017985328253}
   shellRB: {fileID: 0}
   shellLifeSP: 5
+  pelletLifeSP: 8
 --- !u!1001 &2124360320884790236
 PrefabInstance:
   m_ObjectHideFlags: 0

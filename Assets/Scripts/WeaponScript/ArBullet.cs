@@ -1,85 +1,102 @@
-using UnityEngine;
 using System.Collections;
+using UnityEngine;
 using Unity.Netcode;
+using Unity.Netcode.Components;
 
 public class ArBullet : NetworkBehaviour
 {
     public float bulletSpeed = 20.0f;
     public float bulletLifeSP = 8.0f;
 
-    void Start()
+    private NetworkTransform networkTransform;
+    private Rigidbody bulletRb;
+    private bool isDespawning = false;
+
+    private void Awake()
     {
-        StartCoroutine(BulletDestroy());
+        networkTransform = GetComponent<NetworkTransform>();
+        bulletRb = GetComponent<Rigidbody>();
     }
 
-    void Update()
+    public override void OnNetworkSpawn()
     {
+        base.OnNetworkSpawn();
+
+        // Keep client Rigidbody kinematic when NetworkTransform drives position
+        if (!IsServer && bulletRb != null && networkTransform != null)
+        {
+            bulletRb.isKinematic = true;
+        }
+
+        if (IsServer)
+        {
+            StartCoroutine(BulletDestroy());
+        }
+    }
+
+    private void Update()
+    {
+        // If NetworkTransform is attached, only move on the Server; otherwise move locally on all peers
+        if (networkTransform != null && !IsServer)
+            return;
+
         BulletMovement();
     }
 
     public void OnCollisionEnter(Collision collision)
     {
-        if (!IsServer)
+        if (!IsServer || isDespawning)
             return;
 
         if (collision.gameObject.CompareTag("WildAnimal"))
         {
-            Destroy(collision.gameObject);
-
-            NetworkObject networkObject =
-                GetComponent<NetworkObject>();
-
-            if (networkObject != null && networkObject.IsSpawned)
-            {
-                networkObject.Despawn();
-            }
-            else
-            {
-                Destroy(gameObject);
-            }
+            DespawnTarget(collision.gameObject);
+            DespawnBullet();
+            return;
         }
 
         if (collision.gameObject.CompareTag("Ground"))
         {
-            NetworkObject networkObject =
-                GetComponent<NetworkObject>();
-
-            if (networkObject != null && networkObject.IsSpawned)
-            {
-                networkObject.Despawn();
-            }
-            else
-            {
-                Destroy(gameObject);
-            }
+            DespawnBullet();
         }
     }
 
     public void BulletMovement()
     {
-        transform.Translate(
-            Vector3.forward *
-            bulletSpeed *
-            Time.deltaTime);
+        transform.Translate(Vector3.forward * bulletSpeed * Time.deltaTime);
     }
 
-    IEnumerator BulletDestroy()
+    private IEnumerator BulletDestroy()
     {
         yield return new WaitForSeconds(bulletLifeSP);
+        DespawnBullet();
+    }
 
-        if (IsServer)
+    private void DespawnTarget(GameObject target)
+    {
+        NetworkObject targetNetObj = target.GetComponentInParent<NetworkObject>();
+        if (targetNetObj != null && targetNetObj.IsSpawned)
         {
-            NetworkObject networkObject =
-                GetComponent<NetworkObject>();
+            targetNetObj.Despawn();
+        }
+        else
+        {
+            Destroy(target);
+        }
+    }
 
-            if (networkObject != null && networkObject.IsSpawned)
-            {
-                networkObject.Despawn();
-            }
-            else
-            {
-                Destroy(gameObject);
-            }
+    private void DespawnBullet()
+    {
+        if (isDespawning) return;
+        isDespawning = true;
+
+        if (NetworkObject != null && NetworkObject.IsSpawned)
+        {
+            NetworkObject.Despawn();
+        }
+        else
+        {
+            Destroy(gameObject);
         }
     }
 }

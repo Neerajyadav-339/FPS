@@ -1,6 +1,6 @@
 using System.Collections;
-using Unity.VisualScripting;
 using UnityEngine;
+using Unity.Netcode;
 
 public class Shotgun : Weapons
 {
@@ -13,90 +13,87 @@ public class Shotgun : Weapons
     [SerializeField] private float pelletPosx;
     [SerializeField] private bool isReloading = false;
     [SerializeField] private bool isShooting = false;
-    /*    [SerializeField] private InputSystem_Actions shotgunInput;
-    */
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
+
     protected override void Start()
     {
         base.Start();
-        // Additional initialization for Shotgun if needed
-        Damage = 50; // damage per shot
-        FireRate = 1.0f; // interval between each shot
-        MagazineSize = 7; // number of bullets in a magazine
-        CurrentAmmo = MagazineSize; // initialize current ammo
-        ReloadSpeed = 4.4f; // time taken to reload the Shotgun
+
+        Damage = 50;
+        FireRate = 1.0f;
+        MagazineSize = 7;
+        CurrentAmmo = MagazineSize;
+        ReloadSpeed = 4.4f;
     }
 
-    protected override void Update()
-    {
-
-
-
-
-
-
-    }
-    /*public void Awake()
-    {
-        shotgunInput = new InputSystem_Actions();
-    }
-    public void OnEnable()
-    {
-        shotgunInput.Enable();
-    }
-    public void OnDisable()
-    {
-        shotgunInput.Disable();
-    }
-*/
     public override void Shoot()
     {
-        if (!isShooting && CurrentAmmo > 0)
+        if (!IsServer) return;
+        if (isShooting || isReloading || CurrentAmmo <= 0) return;
+
+        if (shotgunPellet == null || bulletFirePos == null)
         {
+            Debug.LogError("Shotgun: shotgunPellet or bulletFirePos is not assigned!");
+            return;
+        }
 
+        pelletPosx = Random.Range(-0.2f, 0.2f);
+        Quaternion pelletRot = transform.rotation * Quaternion.Euler(-pelletPosx, pelletPosx, 0f);
 
-            StartCoroutine(ShootEnumerator());
-            pelletPosx = Random.Range(-0.2f, 0.2f);
-            if (CurrentAmmo > 0)
-            {
-                Instantiate(shotgunShall, shellEjection.position, transform.rotation * Quaternion.Euler(0, 180, 0));
+        GameObject pellet = Instantiate(shotgunPellet, bulletFirePos.position, pelletRot);
+        NetworkObject pelletNetObj = pellet.GetComponent<NetworkObject>();
+        if (pelletNetObj != null)
+        {
+            pelletNetObj.Spawn();
+        }
+        else
+        {
+            Debug.LogError("Shotgun pellet prefab is missing a NetworkObject!");
+            Destroy(pellet);
+            return;
+        }
 
-                Instantiate(shotgunPellet, bulletFirePos.position, transform.rotation * Quaternion.Euler(-pelletPosx, pelletPosx, 0));
+        // Cosmetic shell casing spawns locally on Host and all Clients
+        if (shotgunShall != null && shellEjection != null)
+        {
+            SpawnShellVisualRpc(shellEjection.position, transform.rotation * Quaternion.Euler(0f, 180f, 0f));
+        }
 
+        CurrentAmmo--;
+        StartCoroutine(ShootEnumerator());
+    }
 
-
-                CurrentAmmo--;
-            }
-            isShooting = true;
+    [Rpc(SendTo.Everyone)]
+    private void SpawnShellVisualRpc(Vector3 spawnPos, Quaternion spawnRot)
+    {
+        if (shotgunShall != null)
+        {
+            Instantiate(shotgunShall, spawnPos, spawnRot);
         }
     }
+
     public override void Reload()
     {
+        if (!IsServer) return;
         if (CurrentAmmo < MagazineSize && !isReloading)
         {
             base.Reload();
             StartCoroutine(ReloadEnumerator());
-            isReloading = true;
         }
     }
-    IEnumerator ShootEnumerator()
+
+    private IEnumerator ShootEnumerator()
     {
-
-
+        isShooting = true;
         yield return new WaitForSeconds(FireRate);
-
         isShooting = false;
     }
-    IEnumerator ReloadEnumerator()
+
+    private IEnumerator ReloadEnumerator()
     {
+        isReloading = true;
         yield return new WaitForSeconds(ReloadSpeed);
-        if (CurrentAmmo < MagazineSize)
-        {
-            CurrentAmmo = MagazineSize;
-        }
+        CurrentAmmo = MagazineSize;
+        Debug.Log("Shotgun reloaded!");
         isReloading = false;
     }
-
 }
-
-

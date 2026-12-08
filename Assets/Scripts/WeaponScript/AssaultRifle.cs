@@ -21,72 +21,62 @@ public class AssaultRifle : Weapons
         ReloadSpeed = 2.5f;
     }
 
-    protected override void Update()
-    {
-        base.Update();
-    }
-
     public override void Shoot()
     {
-        if ((!isShooting && CurrentAmmo > 0) && !isReloading)
+        if (!IsServer) return;
+        if (isShooting || isReloading || CurrentAmmo <= 0) return;
+
+        if (bulletPrefab == null || bulletFirePos == null)
         {
-            StartCoroutine(enumerator());
-            isShooting = true;
+            Debug.LogError("AssaultRifle: bulletPrefab or bulletFirePos is not assigned!");
+            return;
         }
+
+        GameObject bullet = Instantiate(
+            bulletPrefab,
+            bulletFirePos.position,
+            transform.rotation * Quaternion.Euler(0f, 180f, 0f)
+        );
+
+        NetworkObject bulletNetworkObject = bullet.GetComponent<NetworkObject>();
+        if (bulletNetworkObject != null)
+        {
+            bulletNetworkObject.Spawn();
+        }
+        else
+        {
+            Debug.LogError("Assault Rifle bullet prefab is missing a NetworkObject!");
+            Destroy(bullet);
+            return;
+        }
+
+        CurrentAmmo--;
+        StartCoroutine(FireCooldownCoroutine());
     }
 
     public override void Reload()
     {
+        if (!IsServer) return;
         if (CurrentAmmo < MagazineSize && !isReloading)
         {
             base.Reload();
-            StartCoroutine(reloadEnumerator());
-            isReloading = true;
+            StartCoroutine(ReloadCoroutine());
         }
     }
 
-    IEnumerator reloadEnumerator()
+    private IEnumerator FireCooldownCoroutine()
     {
+        isShooting = true;
+        yield return new WaitForSeconds(FireRate);
+        isShooting = false;
+    }
+
+    private IEnumerator ReloadCoroutine()
+    {
+        isReloading = true;
         yield return new WaitForSeconds(ReloadSpeed);
-
-        if (CurrentAmmo < MagazineSize)
-        {
-            CurrentAmmo = MagazineSize;
-        }
-
+        CurrentAmmo = MagazineSize;
         Debug.Log("Assault Rifle reloaded!");
         isReloading = false;
-    }
-
-    IEnumerator enumerator()
-    {
-        yield return new WaitForSeconds(FireRate);
-
-        if (CurrentAmmo > 0)
-        {
-            GameObject bullet = Instantiate(
-                bulletPrefab,
-                bulletFirePos.position,
-                transform.rotation * Quaternion.Euler(0, 180, 0)
-            );
-
-            NetworkObject bulletNetworkObject =
-                bullet.GetComponent<NetworkObject>();
-
-            if (bulletNetworkObject != null)
-            {
-                bulletNetworkObject.Spawn();
-            }
-            else
-            {
-                Debug.LogError(
-                    "Assault Rifle bullet prefab does not have a NetworkObject!"
-                );
-            }
-
-            CurrentAmmo--;
-        }
-
-        isShooting = false;
     }
 }

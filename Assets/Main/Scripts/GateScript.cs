@@ -27,7 +27,7 @@ public class GateScript : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        if (inputActions.Player.Int.IsPressed())
+        if (inputActions.Player.Interaction.IsPressed())
         {
             OpenGate();
         }

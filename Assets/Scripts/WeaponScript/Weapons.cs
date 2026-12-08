@@ -1,6 +1,8 @@
+using System;
 using UnityEngine;
+using Unity.Netcode;
 
-public abstract class Weapons : MonoBehaviour
+public abstract class Weapons : NetworkBehaviour
 {
     [SerializeField] private string weaponName;
     [SerializeField] private float damage;
@@ -9,62 +11,107 @@ public abstract class Weapons : MonoBehaviour
     [SerializeField] private float reloadSpeed;
     [SerializeField] private int currentAmmo;
 
-    private ulong weaponHolderClientId = ulong.MaxValue;
-
     [SerializeField] private bool isFriendly;
     [SerializeField] private bool isEnemy;
 
+    private readonly NetworkVariable<int> networkCurrentAmmo = new NetworkVariable<int>(
+        0,
+        NetworkVariableReadPermission.Everyone,
+        NetworkVariableWritePermission.Server
+    );
+
+    private readonly NetworkVariable<ulong> networkWeaponHolderClientId = new NetworkVariable<ulong>(
+        ulong.MaxValue,
+        NetworkVariableReadPermission.Everyone,
+        NetworkVariableWritePermission.Server
+    );
+
+    public event Action<int, int> OnAmmoChanged;
+
     public string WeaponName
     {
-        get { return weaponName; }
-        set { weaponName = value; }
+        get => weaponName;
+        set => weaponName = value;
     }
 
     public float Damage
     {
-        get { return damage; }
-        set { damage = value; }
+        get => damage;
+        set => damage = value;
     }
 
     public float FireRate
     {
-        get { return fireRate; }
-        set { fireRate = value; }
+        get => fireRate;
+        set => fireRate = value;
     }
 
     public int MagazineSize
     {
-        get { return magazineSize; }
-        set { magazineSize = value; }
+        get => magazineSize;
+        set => magazineSize = value;
     }
 
     public float ReloadSpeed
     {
-        get { return reloadSpeed; }
-        set { reloadSpeed = value; }
+        get => reloadSpeed;
+        set => reloadSpeed = value;
     }
 
     public int CurrentAmmo
     {
-        get { return currentAmmo; }
-        set { currentAmmo = value; }
+        get => IsSpawned ? networkCurrentAmmo.Value : currentAmmo;
+        set
+        {
+            currentAmmo = value;
+            if (IsSpawned && IsServer)
+            {
+                networkCurrentAmmo.Value = value;
+            }
+        }
+    }
+
+    public override void OnNetworkSpawn()
+    {
+        base.OnNetworkSpawn();
+
+        if (IsServer)
+        {
+            networkCurrentAmmo.Value = currentAmmo;
+        }
+
+        networkCurrentAmmo.OnValueChanged += HandleAmmoChanged;
+        currentAmmo = networkCurrentAmmo.Value;
+        OnAmmoChanged?.Invoke(currentAmmo, magazineSize);
+    }
+
+    public override void OnNetworkDespawn()
+    {
+        base.OnNetworkDespawn();
+        networkCurrentAmmo.OnValueChanged -= HandleAmmoChanged;
+    }
+
+    private void HandleAmmoChanged(int previousValue, int newValue)
+    {
+        currentAmmo = newValue;
+        OnAmmoChanged?.Invoke(newValue, magazineSize);
     }
 
     public abstract void Shoot();
 
     public virtual void Reload()
     {
-        // to reload weapon and name
+        // Base reload hook
     }
 
     protected virtual void Start()
     {
-        // to initialize the weapon status
+        // Initialize weapon stats in subclasses
     }
 
     protected virtual void Update()
     {
-        // to update the weapon status
+        // Base update hook
     }
 
     // =========================================================
@@ -73,16 +120,19 @@ public abstract class Weapons : MonoBehaviour
 
     public bool IsBeingHeld()
     {
-        return weaponHolderClientId != ulong.MaxValue;
+        return networkWeaponHolderClientId.Value != ulong.MaxValue;
     }
 
     public void SetWeaponHolder(ulong clientId)
     {
-        weaponHolderClientId = clientId;
+        if (IsServer)
+        {
+            networkWeaponHolderClientId.Value = clientId;
+        }
     }
 
     public bool IsHeldBy(ulong clientId)
     {
-        return weaponHolderClientId == clientId;
+        return networkWeaponHolderClientId.Value == clientId;
     }
 }

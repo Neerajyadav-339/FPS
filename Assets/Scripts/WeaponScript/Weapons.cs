@@ -5,6 +5,9 @@ using Unity.Netcode;
 public abstract class Weapons : NetworkBehaviour
 {
     [SerializeField] private string weaponName;
+    [SerializeField] private Sprite weaponIcon;
+
+    public Sprite WeaponIcon => weaponIcon;
     [SerializeField] private float damage;
     [SerializeField] private float fireRate;
     [SerializeField] private int magazineSize;
@@ -30,7 +33,7 @@ public abstract class Weapons : NetworkBehaviour
 
     public string WeaponName
     {
-        get => weaponName;
+        get => string.IsNullOrWhiteSpace(weaponName) ? gameObject.name : weaponName;
         set => weaponName = value;
     }
 
@@ -70,7 +73,7 @@ public abstract class Weapons : NetworkBehaviour
             }
         }
     }
-
+  
     public override void OnNetworkSpawn()
     {
         base.OnNetworkSpawn();

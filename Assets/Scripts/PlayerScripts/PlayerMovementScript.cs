@@ -39,29 +39,15 @@ public class PlayerMovementScript : NetworkBehaviour
 
     public override void OnNetworkSpawn()
     {
-        Debug.Log(
-            $"PLAYER SPAWNED | OwnerClientId: {OwnerClientId} | IsOwner: {IsOwner} | IsServer: {IsServer} | LocalClientId: {NetworkManager.Singleton.LocalClientId}"
-        );
-
         if (IsOwner)
         {
             playerControlles.Enable();
-
-            // Ensure physics is active for the owning player (especially on Android client)
-            if (playerRB != null)
-            {
-                playerRB.isKinematic = false;
-            }
+            if (playerRB != null) playerRB.isKinematic = false;
         }
         else
         {
             playerControlles.Disable();
-
-            // Remote players are driven by OwnerNetworkTransform, not local physics
-            if (playerRB != null)
-            {
-                playerRB.isKinematic = true;
-            }
+            if (playerRB != null) playerRB.isKinematic = true;
         }
     }
 
@@ -86,14 +72,11 @@ public class PlayerMovementScript : NetworkBehaviour
 
         Vector2 playerInput = playerControlles.Player.Move.ReadValue<Vector2>();
 
-        if (Time.frameCount % 120 == 0)
-        {
-            Debug.Log($"MOVE INPUT CHECK | OwnerID: {OwnerClientId} | Move: {playerInput}");
-        }
+        HandleStanceInputs();
 
         if (isStanding)
         {
-            if (playerControlles.Player.Sprint.IsPressed())
+            if (playerControlles.Player.Sprint.IsPressed() && playerInput.sqrMagnitude > 0.01f)
             {
                 PSprint(playerInput);
             }
@@ -101,54 +84,22 @@ public class PlayerMovementScript : NetworkBehaviour
             {
                 CharMovement(playerInput);
             }
-
-            isCrouching = false;
-            isProne = false;
-
-            playerAnimection.SetBool(crouchHash, false);
-            playerAnimection.SetBool(proneHash, false);
         }
         else if (isCrouching)
         {
-            if (playerControlles.Player.Crouch.IsPressed())
-            {
-                CrouchWalk(playerInput);
-                playerAnimection.SetBool(crouchHash, true);
-            }
-            else
-            {
-                playerAnimection.SetBool(crouchHash, false);
-            }
-
-            isProne = false;
-            isStanding = false;
+            CrouchWalk(playerInput);
         }
         else if (isProne)
         {
-            if (playerControlles.Player.Prone.IsPressed())
-            {
-                ProneMovement(playerInput);
-                playerAnimection.SetBool(proneHash, true);
-            }
-            else
-            {
-                playerAnimection.SetBool(proneHash, false);
-            }
-
-            isStanding = false;
-            isCrouching = false;
+            ProneMovement(playerInput);
         }
 
-        if (playerControlles.Player.Jump.triggered && !isoffGround)
-        {
-            Jump();
-        }
-        else
-        {
-            playerAnimection.SetBool(jumpHash, false);
-        }
+        // Keep stance animator parameters synced every frame
+        playerAnimection.SetBool(crouchHash, isCrouching);
+        playerAnimection.SetBool(proneHash, isProne);
+        playerAnimection.SetBool(jumpHash, isoffGround);
 
-        if (playerControlles.Player.Throw.triggered)
+        if (playerControlles.Player.Throw.WasPressedThisFrame())
         {
             Throw();
             playerAnimection.SetBool(throwHash, true);
@@ -157,20 +108,59 @@ public class PlayerMovementScript : NetworkBehaviour
         {
             playerAnimection.SetBool(throwHash, false);
         }
+    }
 
-        WalkingBool();
+    private void HandleStanceInputs()
+    {
+        // Toggle Crouch
+        if (playerControlles.Player.Crouch.WasPressedThisFrame())
+        {
+            if (isCrouching)
+                SetStance(standing: true, crouching: false, prone: false);
+            else
+                SetStance(standing: false, crouching: true, prone: false);
+        }
+        // Toggle Prone
+        else if (playerControlles.Player.Prone.WasPressedThisFrame())
+        {
+            if (isProne)
+                SetStance(standing: true, crouching: false, prone: false);
+            else
+                SetStance(standing: false, crouching: false, prone: true);
+        }
+        // Jump: stands up if crouched/prone, or jumps if already standing
+        else if (playerControlles.Player.Jump.WasPressedThisFrame())
+        {
+            if (!isStanding)
+            {
+                SetStance(standing: true, crouching: false, prone: false);
+            }
+            else if (!isoffGround)
+            {
+                Jump();
+            }
+        }
+        // Pressing Sprint automatically stands up
+        else if (playerControlles.Player.Sprint.WasPressedThisFrame() && !isStanding)
+        {
+            SetStance(standing: true, crouching: false, prone: false);
+        }
+    }
+
+    private void SetStance(bool standing, bool crouching, bool prone)
+    {
+        isStanding = standing;
+        isCrouching = crouching;
+        isProne = prone;
     }
 
     public virtual void CharMovement(Vector2 playerInput)
     {
-        Vector3 playermoveDirection =
-            transform.forward * playerInput.y +
-            transform.right * playerInput.x;
-
-        transform.Translate(playermoveDirection * moveSpeed * Time.deltaTime, Space.World);
+        Vector3 moveDir = transform.forward * playerInput.y + transform.right * playerInput.x;
+        transform.Translate(moveDir * moveSpeed * Time.deltaTime, Space.World);
 
         playerAnimection.SetFloat(speedHash, playerInput.magnitude);
-        playerAnimection.SetBool(staticHash, false);
+        playerAnimection.SetBool(staticHash, playerInput.sqrMagnitude < 0.01f);
     }
 
     public void Jump()
@@ -180,17 +170,13 @@ public class PlayerMovementScript : NetworkBehaviour
             playerRB.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
         }
 
-        playerAnimection.SetBool(jumpHash, true);
         isoffGround = true;
     }
 
     public void PSprint(Vector2 playerInput)
     {
-        Vector3 moveDirection =
-            transform.forward * playerInput.y +
-            transform.right * playerInput.x;
-
-        transform.Translate(moveDirection * sprintSpeed * Time.deltaTime, Space.World);
+        Vector3 moveDir = transform.forward * playerInput.y + transform.right * playerInput.x;
+        transform.Translate(moveDir * sprintSpeed * Time.deltaTime, Space.World);
 
         playerAnimection.SetFloat(speedHash, 10f);
         playerAnimection.SetBool(staticHash, false);
@@ -219,49 +205,19 @@ public class PlayerMovementScript : NetworkBehaviour
 
     public void CrouchWalk(Vector2 playerInput)
     {
-        Vector3 moveDirection =
-            transform.forward * playerInput.y +
-            transform.right * playerInput.x;
-
-        transform.Translate(moveDirection * (moveSpeed / 2f) * Time.deltaTime, Space.World);
+        Vector3 moveDir = transform.forward * playerInput.y + transform.right * playerInput.x;
+        transform.Translate(moveDir * (moveSpeed / 2f) * Time.deltaTime, Space.World);
 
         playerAnimection.SetFloat(speedHash, playerInput.magnitude);
-        playerAnimection.SetBool(staticHash, false);
+        playerAnimection.SetBool(staticHash, playerInput.sqrMagnitude < 0.01f);
     }
 
     public void ProneMovement(Vector2 playerInput)
     {
-        Vector3 moveDirection =
-            transform.forward * playerInput.y +
-            transform.right * playerInput.x;
+        Vector3 moveDir = transform.forward * playerInput.y + transform.right * playerInput.x;
+        transform.Translate(moveDir * (moveSpeed / 4f) * Time.deltaTime, Space.World);
 
-        transform.Translate(moveDirection * (moveSpeed / 4f) * Time.deltaTime, Space.World);
-
-        playerAnimection.SetBool(staticHash, false);
-    }
-
-    public void WalkingBool()
-    {
-        if (playerControlles.Player.Crouch.WasPressedThisFrame())
-        {
-            isStanding = false;
-            isCrouching = true;
-            isProne = false;
-        }
-        else if (playerControlles.Player.Prone.WasPressedThisFrame())
-        {
-            isStanding = false;
-            isCrouching = false;
-            isProne = true;
-        }
-        else if (
-            playerControlles.Player.Jump.WasPressedThisFrame() ||
-            (playerControlles.Player.Move.IsPressed() && !isStanding)
-        )
-        {
-            isStanding = true;
-            isCrouching = false;
-            isProne = false;
-        }
+        playerAnimection.SetFloat(speedHash, playerInput.magnitude);
+        playerAnimection.SetBool(staticHash, playerInput.sqrMagnitude < 0.01f);
     }
 }

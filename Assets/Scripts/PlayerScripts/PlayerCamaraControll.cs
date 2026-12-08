@@ -21,6 +21,7 @@ public class PlayerCamaraControll : NetworkBehaviour
     public float xRotation = 0f;
     public float yRotation = 0f;
 
+    private float sensitivityMultiplier = 1f;
     private int activeLookTouchId = -1;
     private readonly List<RaycastResult> uiRaycastResults = new List<RaycastResult>();
 
@@ -51,6 +52,8 @@ public class PlayerCamaraControll : NetworkBehaviour
         if (isLocalPlayer)
         {
             player = NetworkObject.transform;
+            sensitivityMultiplier = CameraSettingsUI.GetSavedSensitivity();
+            CameraSettingsUI.OnSensitivityChanged += HandleSensitivityChanged;
             playerCamaraControlles.Enable();
         }
         else
@@ -61,6 +64,7 @@ public class PlayerCamaraControll : NetworkBehaviour
 
     public override void OnNetworkDespawn()
     {
+        CameraSettingsUI.OnSensitivityChanged -= HandleSensitivityChanged;
         playerCamaraControlles.Disable();
         activeLookTouchId = -1;
 
@@ -74,7 +78,13 @@ public class PlayerCamaraControll : NetworkBehaviour
     public override void OnDestroy()
     {
         base.OnDestroy();
+        CameraSettingsUI.OnSensitivityChanged -= HandleSensitivityChanged;
         playerCamaraControlles?.Dispose();
+    }
+
+    private void HandleSensitivityChanged(float newMultiplier)
+    {
+        sensitivityMultiplier = newMultiplier;
     }
 
     private void LateUpdate()
@@ -109,7 +119,6 @@ public class PlayerCamaraControll : NetworkBehaviour
                 anyTouchActive = true;
                 int touchId = touch.touchId.ReadValue();
 
-                // Only claim a touch for camera rotation if it starts on the right side and NOT on a UI button
                 if (activeLookTouchId == -1 && phase == UnityEngine.InputSystem.TouchPhase.Began)
                 {
                     Vector2 startPos = touch.position.ReadValue();
@@ -126,8 +135,8 @@ public class PlayerCamaraControll : NetworkBehaviour
                     if (phase == UnityEngine.InputSystem.TouchPhase.Moved)
                     {
                         Vector2 delta = touch.delta.ReadValue();
-                        lookX = delta.x * touchSensitivity;
-                        lookY = delta.y * touchSensitivity;
+                        lookX = delta.x * touchSensitivity * sensitivityMultiplier;
+                        lookY = delta.y * touchSensitivity * sensitivityMultiplier;
                     }
                 }
             }
@@ -141,8 +150,8 @@ public class PlayerCamaraControll : NetworkBehaviour
         if (!anyTouchActive)
         {
             Vector2 lookInput = playerCamaraControlles.Player.Look.ReadValue<Vector2>();
-            lookX = lookInput.x * mouseSensitivity * Time.deltaTime;
-            lookY = lookInput.y * mouseSensitivity * Time.deltaTime;
+            lookX = lookInput.x * mouseSensitivity * sensitivityMultiplier * Time.deltaTime;
+            lookY = lookInput.y * mouseSensitivity * sensitivityMultiplier * Time.deltaTime;
         }
 
         player.Rotate(Vector3.up * lookX);

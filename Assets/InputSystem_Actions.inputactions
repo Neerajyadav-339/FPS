@@ -532,6 +532,17 @@
                 },
                 {
                     "name": "",
+                    "id": "9660ec39-dd72-48f7-bcd2-fce01b8461f0",
+                    "path": "<Gamepad>/buttonWest",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Reload",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
                     "id": "cfe32c91-a5ee-4ffc-9ba9-8a19ee1d85bc",
                     "path": "<Keyboard>/q",
                     "interactions": "",
@@ -545,6 +556,17 @@
                     "name": "",
                     "id": "2fbc6db8-89ed-497b-bfec-d0c0f23641a5",
                     "path": "<Keyboard>/p",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Prone",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "fe77344e-480a-43cc-bb60-c31064b454c7",
+                    "path": "<Gamepad>/buttonNorth",
                     "interactions": "",
                     "processors": "",
                     "groups": "",

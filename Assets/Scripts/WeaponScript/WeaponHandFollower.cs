@@ -8,6 +8,10 @@ public class WeaponHandFollower : NetworkBehaviour
     [SerializeField] private Vector3 positionOffset = Vector3.zero;
     [SerializeField] private Vector3 rotationOffset = Vector3.zero;
 
+    [Header("Play Mode Alignment Tool")]
+    [Tooltip("Check this in Play Mode while holding the weapon to move and rotate it freely in the Scene view.")]
+    [SerializeField] private bool calibrateInPlayMode = false;
+
     private Transform targetHolder;
     private NetworkTransform networkTransform;
     private Rigidbody weaponRb;
@@ -39,7 +43,6 @@ public class WeaponHandFollower : NetworkBehaviour
             PlayerWeaponContraroll weaponController = parentTransform.GetComponent<PlayerWeaponContraroll>();
             targetHolder = weaponController != null ? weaponController.GetWeaponHolder() : parentTransform;
 
-            // Stop NetworkTransform and local physics/colliders on ALL clients while held
             if (networkTransform != null)
                 networkTransform.enabled = false;
 
@@ -56,7 +59,6 @@ public class WeaponHandFollower : NetworkBehaviour
             if (networkTransform != null)
                 networkTransform.enabled = true;
 
-            // Only the server simulates dropped weapon gravity; NetworkTransform syncs it to clients
             if (weaponRb != null)
                 weaponRb.isKinematic = !IsServer;
 
@@ -66,7 +68,7 @@ public class WeaponHandFollower : NetworkBehaviour
 
     private void LateUpdate()
     {
-        if (targetHolder == null)
+        if (targetHolder == null || calibrateInPlayMode)
             return;
 
         SnapToHolder();
@@ -76,6 +78,22 @@ public class WeaponHandFollower : NetworkBehaviour
     {
         transform.position = targetHolder.position + targetHolder.rotation * positionOffset;
         transform.rotation = targetHolder.rotation * Quaternion.Euler(rotationOffset);
+    }
+
+    [ContextMenu("Capture Offset From Current Transform")]
+    private void CaptureOffsetFromCurrentTransform()
+    {
+        if (targetHolder == null)
+        {
+            Debug.LogWarning("WeaponHandFollower: Pick up the weapon in Play Mode before capturing the offset.");
+            return;
+        }
+
+        positionOffset = Quaternion.Inverse(targetHolder.rotation) * (transform.position - targetHolder.position);
+        rotationOffset = (Quaternion.Inverse(targetHolder.rotation) * transform.rotation).eulerAngles;
+        calibrateInPlayMode = false;
+
+        Debug.Log($"CAPTURED OFFSET for {name} | Pos: {positionOffset} | Rot: {rotationOffset}");
     }
 
     private void SetCollidersEnabled(bool enabledState)

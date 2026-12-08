@@ -8,13 +8,11 @@ using UnityEditor;
 public class MainGameHandlerScript : MonoBehaviour
 {
     public GameObject menuPanel;
+    public GameObject settingsPanel;
 
     private void Start()
     {
-        if (menuPanel != null)
-        {
-            CloseMenuPanel();
-        }
+        CloseAllPanels();
     }
 
     public void ReturnToMainMenu()
@@ -48,11 +46,30 @@ public class MainGameHandlerScript : MonoBehaviour
 
     public void MenuPanel()
     {
+        if (settingsPanel != null) settingsPanel.SetActive(false);
         if (menuPanel != null) menuPanel.SetActive(true);
     }
 
     public void CloseMenuPanel()
     {
+        CloseAllPanels();
+    }
+
+    public void OpenSettingsPanel()
+    {
         if (menuPanel != null) menuPanel.SetActive(false);
+        if (settingsPanel != null) settingsPanel.SetActive(true);
+    }
+
+    public void CloseSettingsPanel()
+    {
+        if (settingsPanel != null) settingsPanel.SetActive(false);
+        if (menuPanel != null) menuPanel.SetActive(true);
+    }
+
+    private void CloseAllPanels()
+    {
+        if (menuPanel != null) menuPanel.SetActive(false);
+        if (settingsPanel != null) settingsPanel.SetActive(false);
     }
 }

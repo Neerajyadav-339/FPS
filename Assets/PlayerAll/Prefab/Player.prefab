@@ -236,6 +236,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -4762918844551280760, guid: 046e3509cb79e8a4b8cc8a10442522a7, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: e43344e1641e1044a999689ce2f2ca8e, type: 2}
     - target: {fileID: 919132149155446097, guid: 046e3509cb79e8a4b8cc8a10442522a7, type: 3}
       propertyPath: m_Name
       value: Player
@@ -342,8 +346,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.6056657, y: 1.855435, z: 0.4446354}
-  m_Center: {x: -0.03216195, y: 0.88933915, z: 0.036286354}
+  m_Size: {x: 0.9858823, y: 1.855435, z: 0.49285126}
+  m_Center: {x: -0.0318954, y: 0.88933915, z: 0.006116867}
 --- !u!54 &1828396720168252153
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -436,6 +440,8 @@ MonoBehaviour:
   weaponAnimation: {fileID: 0}
   currentWeapon: {fileID: 0}
   currentWeaponScript: {fileID: 0}
+  pickupRange: 2.8
+  scanInterval: 0.1
   holder: {fileID: 1925059663581593206}
   playerMovementScript: {fileID: 0}
   isHoldingWeapon: 0
@@ -594,6 +600,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
   ShowTopMostFoldoutHeaderGroup: 1
-  maxHealth: 250
+  maxHealth: 100
   respawnDelay: 3
   visualRoot: {fileID: 0}

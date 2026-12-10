@@ -10,7 +10,10 @@ public class Shotgun : Weapons
     [SerializeField] private GameObject shotgunPellet;
     [SerializeField] public Transform shellEjection;
 
-    [SerializeField] private float pelletPosx;
+    [Header("Spread Settings")]
+    [SerializeField] private int pelletsPerShot = 1;
+    [SerializeField] private float spreadAngle = 2.0f;
+
     [SerializeField] private bool isReloading = false;
     [SerializeField] private bool isShooting = false;
 
@@ -25,7 +28,7 @@ public class Shotgun : Weapons
         ReloadSpeed = 4.4f;
     }
 
-    public override void Shoot()
+    public override void Shoot(Vector3 aimPoint)
     {
         if (!IsServer) return;
         if (isShooting || isReloading || CurrentAmmo <= 0) return;
@@ -36,29 +39,46 @@ public class Shotgun : Weapons
             return;
         }
 
-        pelletPosx = Random.Range(-0.2f, 0.2f);
-        Quaternion pelletRot = transform.rotation * Quaternion.Euler(-pelletPosx, pelletPosx, 0f);
+        Vector3 baseDir = (aimPoint - bulletFirePos.position).normalized;
+        if (baseDir.sqrMagnitude < 0.0001f) baseDir = transform.forward;
 
-        GameObject pellet = Instantiate(shotgunPellet, bulletFirePos.position, pelletRot);
         NetworkObject shooterObj = NetworkManager.SpawnManager.GetPlayerNetworkObject(CurrentHolderClientId);
-        ShotgunAmmo pelletScript = pellet.GetComponent<ShotgunAmmo>();
-        if (pelletScript != null)
+        int count = Mathf.Max(1, pelletsPerShot);
+        float damagePerPellet = Damage / count;
+
+        for (int i = 0; i < count; i++)
         {
-            pelletScript.InitPellet(Damage, CurrentHolderClientId, shooterObj != null ? shooterObj.gameObject : null);
-        }
-        NetworkObject pelletNetObj = pellet.GetComponent<NetworkObject>();
-        if (pelletNetObj != null)
-        {
-            pelletNetObj.Spawn();
-        }
-        else
-        {
-            Debug.LogError("Shotgun pellet prefab is missing a NetworkObject!");
-            Destroy(pellet);
-            return;
+            Quaternion spreadRot = Quaternion.Euler(
+                Random.Range(-spreadAngle, spreadAngle),
+                Random.Range(-spreadAngle, spreadAngle),
+                0f
+            );
+
+            Vector3 pelletDir = (spreadRot * baseDir).normalized;
+
+            // ShotgunAmmo applies force along -transform.forward, so face -pelletDir
+            Quaternion pelletRot = Quaternion.LookRotation(-pelletDir);
+
+            GameObject pellet = Instantiate(shotgunPellet, bulletFirePos.position, pelletRot);
+
+            ShotgunAmmo pelletScript = pellet.GetComponent<ShotgunAmmo>();
+            if (pelletScript != null)
+            {
+                pelletScript.InitPellet(damagePerPellet, CurrentHolderClientId, shooterObj != null ? shooterObj.gameObject : null);
+            }
+
+            NetworkObject pelletNetObj = pellet.GetComponent<NetworkObject>();
+            if (pelletNetObj != null)
+            {
+                pelletNetObj.Spawn();
+            }
+            else
+            {
+                Debug.LogError("Shotgun pellet prefab is missing a NetworkObject!");
+                Destroy(pellet);
+            }
         }
 
-        // Cosmetic shell casing spawns locally on Host and all Clients
         if (shotgunShall != null && shellEjection != null)
         {
             SpawnShellVisualRpc(shellEjection.position, transform.rotation * Quaternion.Euler(0f, 180f, 0f));
@@ -99,7 +119,6 @@ public class Shotgun : Weapons
         isReloading = true;
         yield return new WaitForSeconds(ReloadSpeed);
         CurrentAmmo = MagazineSize;
-        Debug.Log("Shotgun reloaded!");
         isReloading = false;
     }
 }

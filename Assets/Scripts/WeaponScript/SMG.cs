@@ -21,7 +21,7 @@ public class SMG : Weapons
         ReloadSpeed = 2.0f;
     }
 
-    public override void Shoot()
+    public override void Shoot(Vector3 aimPoint)
     {
         if (!IsServer) return;
         if (isShooting || isReloading || CurrentAmmo <= 0) return;
@@ -32,11 +32,15 @@ public class SMG : Weapons
             return;
         }
 
+        Vector3 shootDir = (aimPoint - bulletFirePos.position).normalized;
+        if (shootDir.sqrMagnitude < 0.0001f) shootDir = transform.forward;
+
         GameObject bullet = Instantiate(
             bulletPrefab,
             bulletFirePos.position,
-            transform.rotation * Quaternion.Euler(0f, 180f, 0f)
+            Quaternion.LookRotation(shootDir)
         );
+
         NetworkObject shooterObj = NetworkManager.SpawnManager.GetPlayerNetworkObject(CurrentHolderClientId);
         ArBullet arBullet = bullet.GetComponent<ArBullet>();
         if (arBullet != null)
@@ -82,7 +86,6 @@ public class SMG : Weapons
         isReloading = true;
         yield return new WaitForSeconds(ReloadSpeed);
         CurrentAmmo = MagazineSize;
-        Debug.Log("SMG reloaded!");
         isReloading = false;
     }
 }

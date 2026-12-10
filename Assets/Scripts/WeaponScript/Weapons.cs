@@ -100,7 +100,7 @@ public abstract class Weapons : NetworkBehaviour
         OnAmmoChanged?.Invoke(newValue, magazineSize);
     }
 
-    public abstract void Shoot();
+    public abstract void Shoot(Vector3 aimPoint);
 
     public virtual void Reload()
     {

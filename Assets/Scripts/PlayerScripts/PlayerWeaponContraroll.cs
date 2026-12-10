@@ -22,6 +22,11 @@ public class PlayerWeaponContraroll : NetworkBehaviour
     public PlayerMovementScript playerMovementScript;
     public bool isHoldingWeapon = false;
 
+    [Header("FPS Crosshair Aiming")]
+    [SerializeField] private float maxAimDistance = 150f;
+    [SerializeField] private LayerMask aimLayerMask = ~0;
+    private Camera localCamera;
+
     private Weapons nearbyWeapon;
     private float nextScanTime = 0f;
 
@@ -71,6 +76,7 @@ public class PlayerWeaponContraroll : NetworkBehaviour
     {
         if (IsOwner)
         {
+            localCamera = GetComponentInChildren<Camera>(true);
             LocalPlayer = this;
             interctActions.Enable();
             WeaponHUDManager.Instance?.ClearEquippedWeapon();
@@ -94,11 +100,58 @@ public class PlayerWeaponContraroll : NetworkBehaviour
         base.OnDestroy();
         interctActions?.Dispose();
     }
+    private void UpdateCrosshairTargetColor()
+    {
+        if (CrosshairUI.Instance == null) return;
 
+        GetCrosshairAimPoint(out bool aimedAtEnemy);
+        CrosshairUI.Instance.SetTargetDetected(aimedAtEnemy);
+    }
+
+    private Vector3 GetCrosshairAimPoint(out bool aimedAtEnemy)
+    {
+        aimedAtEnemy = false;
+
+        if (localCamera == null)
+            localCamera = GetComponentInChildren<Camera>(true);
+
+        if (localCamera == null)
+            return transform.position + transform.forward * maxAimDistance;
+
+        Ray ray = localCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
+        RaycastHit[] hits = Physics.RaycastAll(ray, maxAimDistance, aimLayerMask, QueryTriggerInteraction.Ignore);
+        System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+
+        Vector3 chestPos = transform.position + Vector3.up * 1.4f;
+
+        foreach (RaycastHit hit in hits)
+        {
+            if (hit.collider == null) continue;
+
+            // Ignore your own player body and held weapon
+            if (hit.collider.transform.root == transform) continue;
+
+            // Ignore walls or objects sitting behind the player between the camera and character
+            if (Vector3.Dot(hit.point - chestPos, localCamera.transform.forward) <= 0.1f) continue;
+
+            PlayerHealth targetHealth = hit.collider.GetComponentInParent<PlayerHealth>();
+            if ((targetHealth != null && !targetHealth.IsOwner && !targetHealth.IsDead) ||
+                hit.collider.CompareTag("WildAnimal"))
+            {
+                aimedAtEnemy = true;
+            }
+
+            return hit.point;
+        }
+
+        return ray.GetPoint(maxAimDistance);
+    }
     private void Update()
     {
         if (!IsOwner)
             return;
+
+        UpdateCrosshairTargetColor();
 
         // Scan for nearby ground weapons when hands are empty
         if (Time.time >= nextScanTime)
@@ -123,10 +176,12 @@ public class PlayerWeaponContraroll : NetworkBehaviour
         if (currentWeapon != null && currentWeaponScript != null && currentWeaponNetworkObject != null &&
             isHoldingWeapon && interctActions.Player.Attack.IsPressed())
         {
-            if (Time.time >= localNextShotTime)
+            if (Time.time >= localNextShotTime && currentWeaponScript.CurrentAmmo > 0)
             {
                 localNextShotTime = Time.time + Mathf.Max(currentWeaponScript.FireRate, 0.05f);
-                RequestShootRpc(currentWeaponNetworkObject.NetworkObjectId);
+                Vector3 aimPoint = GetCrosshairAimPoint(out _);
+                RequestShootRpc(currentWeaponNetworkObject.NetworkObjectId, aimPoint);
+                CrosshairUI.Instance?.TriggerShootSpread();
             }
 
             weaponAnimation.SetBool(ISShootingHash, true);
@@ -134,12 +189,6 @@ public class PlayerWeaponContraroll : NetworkBehaviour
         else
         {
             weaponAnimation.SetBool(ISShootingHash, false);
-        }
-
-        // RELOAD (Keyboard / On-Screen Reload Button)
-        if (interctActions.Player.Reload.WasPressedThisFrame())
-        {
-            RequestReloadCurrentWeapon();
         }
     }
 
@@ -393,7 +442,7 @@ public class PlayerWeaponContraroll : NetworkBehaviour
     // =========================================================
 
     [Rpc(SendTo.Server)]
-    private void RequestShootRpc(ulong weaponNetworkObjectId, RpcParams rpcParams = default)
+    private void RequestShootRpc(ulong weaponNetworkObjectId, Vector3 aimPoint, RpcParams rpcParams = default)
     {
         ulong senderID = rpcParams.Receive.SenderClientId;
 
@@ -408,7 +457,7 @@ public class PlayerWeaponContraroll : NetworkBehaviour
             return;
 
         nextAllowedShotTime = Time.time + weaponScript.FireRate;
-        weaponScript.Shoot();
+        weaponScript.Shoot(aimPoint);
     }
 
     [Rpc(SendTo.Server)]

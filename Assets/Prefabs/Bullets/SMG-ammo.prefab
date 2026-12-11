@@ -10,11 +10,9 @@ GameObject:
   m_Component:
   - component: {fileID: 3124621219283411010}
   - component: {fileID: 541604763289848690}
-  - component: {fileID: 7497995268741467275}
   - component: {fileID: -6158707766611470901}
   - component: {fileID: 3355936386305287783}
   - component: {fileID: 6286674556237167168}
-  - component: {fileID: -5437719951512826861}
   m_Layer: 0
   m_Name: SMG-ammo
   m_TagString: Ammo
@@ -60,35 +58,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.9, y: 0.9, z: 0.22752808}
+  m_Size: {x: 1.2, y: 1.2, z: 0.22752808}
   m_Center: {x: 0.0010824203, y: -0.0006496906, z: -0.004875725}
---- !u!54 &7497995268741467275
-Rigidbody:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3368706225439218480}
-  serializedVersion: 5
-  m_Mass: 0.35
-  m_LinearDamping: 0
-  m_AngularDamping: 0.05
-  m_CenterOfMass: {x: 0, y: 0, z: 0}
-  m_InertiaTensor: {x: 1, y: 1, z: 1}
-  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ImplicitCom: 1
-  m_ImplicitTensor: 1
-  m_UseGravity: 1
-  m_IsKinematic: 0
-  m_Interpolate: 0
-  m_Constraints: 0
-  m_CollisionDetection: 0
 --- !u!114 &-6158707766611470901
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -129,8 +100,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ArBullet
   ShowTopMostFoldoutHeaderGroup: 1
-  bulletSpeed: 65
+  bulletSpeed: 365
   bulletLifeSP: 8
+  hitRadius: 0.08
+  hitLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
 --- !u!114 &6286674556237167168
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -177,23 +152,6 @@ MonoBehaviour:
   SwitchTransformSpaceWhenParented: 0
   Interpolate: 1
   SlerpPosition: 0
---- !u!114 &-5437719951512826861
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3368706225439218480}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f6c0be61502bb534f922ebb746851216, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.Components.NetworkRigidbody
-  ShowTopMostFoldoutHeaderGroup: 1
-  NetworkRigidbodyBaseExpanded: 0
-  UseRigidBodyForMotion: 0
-  AutoUpdateKinematicState: 1
-  AutoSetKinematicOnDespawn: 1
 --- !u!1 &4964972034866929385
 GameObject:
   m_ObjectHideFlags: 0
@@ -219,7 +177,7 @@ Transform:
   m_GameObject: {fileID: 4964972034866929385}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: -114}
+  m_LocalPosition: {x: 0, y: 0, z: -0.108}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []

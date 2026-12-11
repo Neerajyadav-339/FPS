@@ -6,16 +6,15 @@ public class SMG : Weapons
 {
     public GameObject bulletPrefab;
 
-    [SerializeField] private bool isReloading = false;
     [SerializeField] private bool isShooting = false;
     [SerializeField] private Transform bulletFirePos;
 
-    protected override void Start()
+    protected override void Awake()
     {
-        base.Start();
+        base.Awake();
 
-        Damage = 15;
-        FireRate = 0.07f;
+        Damage = 20;
+        FireRate = 0.04f;
         MagazineSize = 30;
         CurrentAmmo = MagazineSize;
         ReloadSpeed = 2.0f;
@@ -24,7 +23,7 @@ public class SMG : Weapons
     public override void Shoot(Vector3 aimPoint)
     {
         if (!IsServer) return;
-        if (isShooting || isReloading || CurrentAmmo <= 0) return;
+        if (isShooting || IsReloading || CurrentAmmo <= 0) return;
 
         if (bulletPrefab == null || bulletFirePos == null)
         {
@@ -60,18 +59,8 @@ public class SMG : Weapons
             return;
         }
 
-        CurrentAmmo--;
+        ConsumeAmmoAndCheckAutoReload();
         StartCoroutine(FireCooldownCoroutine());
-    }
-
-    public override void Reload()
-    {
-        if (!IsServer) return;
-        if (CurrentAmmo < MagazineSize && !isReloading)
-        {
-            base.Reload();
-            StartCoroutine(ReloadCoroutine());
-        }
     }
 
     private IEnumerator FireCooldownCoroutine()
@@ -79,13 +68,5 @@ public class SMG : Weapons
         isShooting = true;
         yield return new WaitForSeconds(FireRate);
         isShooting = false;
-    }
-
-    private IEnumerator ReloadCoroutine()
-    {
-        isReloading = true;
-        yield return new WaitForSeconds(ReloadSpeed);
-        CurrentAmmo = MagazineSize;
-        isReloading = false;
     }
 }

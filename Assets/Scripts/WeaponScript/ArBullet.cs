@@ -8,50 +8,41 @@ public class ArBullet : NetworkBehaviour
     public float bulletSpeed = 20.0f;
     public float bulletLifeSP = 8.0f;
 
+    [Header("Hit Detection (No Rigidbody Needed)")]
+    [SerializeField] private float hitRadius = 0.08f;
+    [SerializeField] private LayerMask hitLayers = ~0;
+
     private float bulletDamage = 20f;
     private ulong shooterClientId = ulong.MaxValue;
+    private Transform shooterRootTransform;
 
     private NetworkTransform networkTransform;
-    private Rigidbody bulletRb;
     private bool isDespawning = false;
 
     private void Awake()
     {
         networkTransform = GetComponent<NetworkTransform>();
-        bulletRb = GetComponent<Rigidbody>();
+
+        // Force bullet colliders to Trigger so they never physically push players
+        foreach (Collider col in GetComponentsInChildren<Collider>(true))
+        {
+            if (col != null)
+            {
+                col.isTrigger = true;
+            }
+        }
     }
 
     public void InitBullet(float damage, ulong attackerClientId, GameObject shooterRoot = null)
     {
         bulletDamage = damage;
         shooterClientId = attackerClientId;
-
-        if (shooterRoot != null)
-        {
-            Collider[] bulletColliders = GetComponentsInChildren<Collider>();
-            Collider[] shooterColliders = shooterRoot.GetComponentsInChildren<Collider>();
-
-            foreach (var bCol in bulletColliders)
-            {
-                foreach (var sCol in shooterColliders)
-                {
-                    if (bCol != null && sCol != null)
-                    {
-                        Physics.IgnoreCollision(bCol, sCol, true);
-                    }
-                }
-            }
-        }
+        shooterRootTransform = shooterRoot != null ? shooterRoot.transform : null;
     }
 
     public override void OnNetworkSpawn()
     {
         base.OnNetworkSpawn();
-
-        if (!IsServer && bulletRb != null && networkTransform != null)
-        {
-            bulletRb.isKinematic = true;
-        }
 
         if (IsServer)
         {
@@ -61,44 +52,108 @@ public class ArBullet : NetworkBehaviour
 
     private void Update()
     {
+        if (isDespawning)
+            return;
+
         if (networkTransform != null && !IsServer)
             return;
 
-        BulletMovement();
+        float stepDistance = bulletSpeed * Time.deltaTime;
+
+        if (IsServer)
+        {
+            CheckPathForHits(stepDistance);
+            if (isDespawning)
+                return;
+        }
+
+        BulletMovement(stepDistance);
     }
 
-    public void OnCollisionEnter(Collision collision)
+    private void CheckPathForHits(float stepDistance)
     {
-        if (!IsServer || isDespawning)
-            return;
+        // 1. Catch point-blank shots where the bullet spawns already touching a target
+        Collider[] overlaps = Physics.OverlapSphere(
+            transform.position,
+            hitRadius,
+            hitLayers,
+            QueryTriggerInteraction.Ignore
+        );
 
-        PlayerHealth hitPlayer = collision.gameObject.GetComponentInParent<PlayerHealth>();
+        foreach (Collider col in overlaps)
+        {
+            if (TryHandleHit(col))
+                return;
+        }
+
+        // 2. Sweep along this frame's travel path so fast bullets never skip through players
+        RaycastHit[] hits = Physics.SphereCastAll(
+            transform.position,
+            hitRadius,
+            transform.forward,
+            stepDistance,
+            hitLayers,
+            QueryTriggerInteraction.Ignore
+        );
+
+        if (hits.Length > 1)
+        {
+            System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+        }
+
+        foreach (RaycastHit hit in hits)
+        {
+            if (TryHandleHit(hit.collider))
+                return;
+        }
+    }
+
+    private bool TryHandleHit(Collider col)
+    {
+        if (col == null || isDespawning)
+            return false;
+
+        // Ignore self, shooter (and shooter's held weapon), and other bullets
+        if (col.transform.root == transform)
+            return false;
+
+        if (shooterRootTransform != null && col.transform.root == shooterRootTransform)
+            return false;
+
+        if (col.GetComponentInParent<ArBullet>() != null)
+            return false;
+
+        PlayerHealth hitPlayer = col.GetComponentInParent<PlayerHealth>();
         if (hitPlayer != null)
         {
-            if (hitPlayer.OwnerClientId == shooterClientId)
-                return;
+            if (hitPlayer.OwnerClientId == shooterClientId || hitPlayer.IsDead)
+                return false;
 
+            Debug.Log($"BULLET HIT | Shooter: Player {shooterClientId} -> Target: Player {hitPlayer.OwnerClientId} | Damage: {bulletDamage}");
             hitPlayer.TakeDamage(bulletDamage, shooterClientId);
             DespawnBullet();
-            return;
+            return true;
         }
 
-        if (collision.gameObject.CompareTag("WildAnimal"))
+        if (col.CompareTag("WildAnimal"))
         {
-            DespawnTarget(collision.gameObject);
+            DespawnTarget(col.gameObject);
             DespawnBullet();
-            return;
+            return true;
         }
 
-        if (collision.gameObject.CompareTag("Ground"))
+        if (col.CompareTag("Ground"))
         {
             DespawnBullet();
+            return true;
         }
+
+        return false;
     }
 
-    public void BulletMovement()
+    public void BulletMovement(float stepDistance)
     {
-        transform.Translate(Vector3.forward * bulletSpeed * Time.deltaTime);
+        transform.Translate(Vector3.forward * stepDistance);
     }
 
     private IEnumerator BulletDestroy()

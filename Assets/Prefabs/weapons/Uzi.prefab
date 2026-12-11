@@ -498,7 +498,6 @@ GameObject:
   - component: {fileID: -2319782756265067652}
   - component: {fileID: -5912890215080716791}
   - component: {fileID: -7607274886369727749}
-  - component: {fileID: -3694230280777956539}
   - component: {fileID: -6969382362840041653}
   m_Layer: 0
   m_Name: Uzi
@@ -626,15 +625,16 @@ MonoBehaviour:
   ShowTopMostFoldoutHeaderGroup: 1
   weaponName: 
   weaponIcon: {fileID: -768187045, guid: e83d4d358dd06e1498ac66ef1fb923ec, type: 3}
-  damage: 0
-  fireRate: 0
-  magazineSize: 0
-  reloadSpeed: 0
+  damage: 20
+  fireRate: 0.4
+  magazineSize: 30
+  reloadSpeed: 1.8
   currentAmmo: 0
+  autoReloadWhenEmpty: 1
+  autoReloadDelay: 0.2
   isFriendly: 0
   isEnemy: 0
   bulletPrefab: {fileID: 3368706225439218480, guid: 3e2744fd4b052624b841eb074fd810ae, type: 3}
-  isReloading: 0
   isShooting: 0
   bulletFirePos: {fileID: 6756169834469352403}
 --- !u!65 &-2319782756265067652
@@ -731,23 +731,6 @@ MonoBehaviour:
   SwitchTransformSpaceWhenParented: 0
   Interpolate: 1
   SlerpPosition: 0
---- !u!114 &-3694230280777956539
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7864025648185760309}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f6c0be61502bb534f922ebb746851216, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.Components.NetworkRigidbody
-  ShowTopMostFoldoutHeaderGroup: 1
-  NetworkRigidbodyBaseExpanded: 0
-  UseRigidBodyForMotion: 0
-  AutoUpdateKinematicState: 1
-  AutoSetKinematicOnDespawn: 1
 --- !u!114 &-6969382362840041653
 MonoBehaviour:
   m_ObjectHideFlags: 0

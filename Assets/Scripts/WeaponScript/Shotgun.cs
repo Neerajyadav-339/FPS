@@ -14,15 +14,14 @@ public class Shotgun : Weapons
     [SerializeField] private int pelletsPerShot = 1;
     [SerializeField] private float spreadAngle = 2.0f;
 
-    [SerializeField] private bool isReloading = false;
     [SerializeField] private bool isShooting = false;
 
-    protected override void Start()
+    protected override void Awake()
     {
-        base.Start();
+        base.Awake();
 
         Damage = 50;
-        FireRate = 1.0f;
+        FireRate = 0.3f;
         MagazineSize = 7;
         CurrentAmmo = MagazineSize;
         ReloadSpeed = 4.4f;
@@ -31,7 +30,7 @@ public class Shotgun : Weapons
     public override void Shoot(Vector3 aimPoint)
     {
         if (!IsServer) return;
-        if (isShooting || isReloading || CurrentAmmo <= 0) return;
+        if (isShooting || IsReloading || CurrentAmmo <= 0) return;
 
         if (shotgunPellet == null || bulletFirePos == null)
         {
@@ -55,8 +54,6 @@ public class Shotgun : Weapons
             );
 
             Vector3 pelletDir = (spreadRot * baseDir).normalized;
-
-            // ShotgunAmmo applies force along -transform.forward, so face -pelletDir
             Quaternion pelletRot = Quaternion.LookRotation(-pelletDir);
 
             GameObject pellet = Instantiate(shotgunPellet, bulletFirePos.position, pelletRot);
@@ -84,7 +81,7 @@ public class Shotgun : Weapons
             SpawnShellVisualRpc(shellEjection.position, transform.rotation * Quaternion.Euler(0f, 180f, 0f));
         }
 
-        CurrentAmmo--;
+        ConsumeAmmoAndCheckAutoReload();
         StartCoroutine(ShootEnumerator());
     }
 
@@ -97,28 +94,10 @@ public class Shotgun : Weapons
         }
     }
 
-    public override void Reload()
-    {
-        if (!IsServer) return;
-        if (CurrentAmmo < MagazineSize && !isReloading)
-        {
-            base.Reload();
-            StartCoroutine(ReloadEnumerator());
-        }
-    }
-
     private IEnumerator ShootEnumerator()
     {
         isShooting = true;
         yield return new WaitForSeconds(FireRate);
         isShooting = false;
-    }
-
-    private IEnumerator ReloadEnumerator()
-    {
-        isReloading = true;
-        yield return new WaitForSeconds(ReloadSpeed);
-        CurrentAmmo = MagazineSize;
-        isReloading = false;
     }
 }

@@ -137,7 +137,6 @@ GameObject:
   - component: {fileID: 1547491704793724921}
   - component: {fileID: 1936767186961442165}
   - component: {fileID: -6127266011209192429}
-  - component: {fileID: -8575690069660898527}
   - component: {fileID: -2883823098521774122}
   m_Layer: 0
   m_Name: Shotgun
@@ -264,19 +263,21 @@ MonoBehaviour:
   ShowTopMostFoldoutHeaderGroup: 1
   weaponName: 
   weaponIcon: {fileID: 732355755, guid: c16c26d7021a1834db6824f286fa0b6a, type: 3}
-  damage: 0
-  fireRate: 0
-  magazineSize: 0
-  reloadSpeed: 0
+  damage: 50
+  fireRate: 0.3
+  magazineSize: 7
+  reloadSpeed: 4.4
   currentAmmo: 0
+  autoReloadWhenEmpty: 1
+  autoReloadDelay: 0.2
   isFriendly: 0
   isEnemy: 0
   bulletFirePos: {fileID: 7624556040633141608}
   shotgunShall: {fileID: 8458641714641511265, guid: 516899beb07e7874f96de809687caa51, type: 3}
   shotgunPellet: {fileID: 6225791967250753427, guid: bc8e3591a9246d5428dbf3fc868c553f, type: 3}
   shellEjection: {fileID: 9049528175994402247}
-  pelletPosx: 0
-  isReloading: 0
+  pelletsPerShot: 1
+  spreadAngle: 2
   isShooting: 0
 --- !u!65 &1547491704793724921
 BoxCollider:
@@ -372,23 +373,6 @@ MonoBehaviour:
   SwitchTransformSpaceWhenParented: 0
   Interpolate: 1
   SlerpPosition: 0
---- !u!114 &-8575690069660898527
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1848253001763891778}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f6c0be61502bb534f922ebb746851216, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.Components.NetworkRigidbody
-  ShowTopMostFoldoutHeaderGroup: 1
-  NetworkRigidbodyBaseExpanded: 0
-  UseRigidBodyForMotion: 0
-  AutoUpdateKinematicState: 1
-  AutoSetKinematicOnDespawn: 1
 --- !u!114 &-2883823098521774122
 MonoBehaviour:
   m_ObjectHideFlags: 0

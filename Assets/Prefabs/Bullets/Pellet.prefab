@@ -12,7 +12,6 @@ GameObject:
   - component: {fileID: 927889696158035236}
   - component: {fileID: 8238971160946923466}
   - component: {fileID: 8805541996390466597}
-  - component: {fileID: 8797471036264754756}
   - component: {fileID: 649281600463053}
   m_Layer: 0
   m_Name: Pellet (1)
@@ -115,33 +114,6 @@ SphereCollider:
   serializedVersion: 3
   m_Radius: 0.5
   m_Center: {x: 0, y: 0, z: 0}
---- !u!54 &8797471036264754756
-Rigidbody:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 227537517186204337}
-  serializedVersion: 5
-  m_Mass: 1
-  m_LinearDamping: 0
-  m_AngularDamping: 0.05
-  m_CenterOfMass: {x: 0, y: 0, z: 0}
-  m_InertiaTensor: {x: 1, y: 1, z: 1}
-  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ImplicitCom: 1
-  m_ImplicitTensor: 1
-  m_UseGravity: 1
-  m_IsKinematic: 0
-  m_Interpolate: 0
-  m_Constraints: 0
-  m_CollisionDetection: 0
 --- !u!114 &649281600463053
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -158,7 +130,7 @@ MonoBehaviour:
   ammoPart: 1
   shellSpeed: 0
   pelletForce: 80
-  pelletRB: {fileID: 8797471036264754756}
+  pelletRB: {fileID: 0}
   shellRB: {fileID: 0}
   shellLifeSP: 5
   pelletLifeSP: 8
@@ -336,7 +308,6 @@ GameObject:
   - component: {fileID: 5466107153492938400}
   - component: {fileID: 5732065932800824109}
   - component: {fileID: 1072335095545979492}
-  - component: {fileID: 3319083763631755406}
   - component: {fileID: 320857808604891218}
   m_Layer: 0
   m_Name: Pellet (3)
@@ -354,7 +325,7 @@ Transform:
   m_GameObject: {fileID: 946911015414897486}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: -0.46}
+  m_LocalPosition: {x: 0.17, y: 0, z: -0.46}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children:
@@ -441,33 +412,6 @@ SphereCollider:
   serializedVersion: 3
   m_Radius: 0.5
   m_Center: {x: 0, y: 0, z: 0}
---- !u!54 &3319083763631755406
-Rigidbody:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 946911015414897486}
-  serializedVersion: 5
-  m_Mass: 1
-  m_LinearDamping: 0
-  m_AngularDamping: 0.05
-  m_CenterOfMass: {x: 0, y: 0, z: 0}
-  m_InertiaTensor: {x: 1, y: 1, z: 1}
-  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ImplicitCom: 1
-  m_ImplicitTensor: 1
-  m_UseGravity: 1
-  m_IsKinematic: 0
-  m_Interpolate: 0
-  m_Constraints: 0
-  m_CollisionDetection: 0
 --- !u!114 &320857808604891218
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -484,7 +428,7 @@ MonoBehaviour:
   ammoPart: 1
   shellSpeed: 0
   pelletForce: 80
-  pelletRB: {fileID: 3319083763631755406}
+  pelletRB: {fileID: 0}
   shellRB: {fileID: 0}
   shellLifeSP: 5
   pelletLifeSP: 8
@@ -500,7 +444,6 @@ GameObject:
   - component: {fileID: 4399977344068629348}
   - component: {fileID: 4960454391713915344}
   - component: {fileID: 1553425649378168995}
-  - component: {fileID: 3176788883132080155}
   - component: {fileID: 833210571070049984}
   m_Layer: 0
   m_Name: Pellet
@@ -518,7 +461,7 @@ Transform:
   m_GameObject: {fileID: 1897260138897540212}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: -0.43, z: 0}
+  m_LocalPosition: {x: 0.17004013, y: -0.43, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
@@ -602,33 +545,6 @@ SphereCollider:
   serializedVersion: 3
   m_Radius: 0.5
   m_Center: {x: 0, y: 0, z: 0}
---- !u!54 &3176788883132080155
-Rigidbody:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1897260138897540212}
-  serializedVersion: 5
-  m_Mass: 1
-  m_LinearDamping: 0
-  m_AngularDamping: 0.05
-  m_CenterOfMass: {x: 0, y: 0, z: 0}
-  m_InertiaTensor: {x: 1, y: 1, z: 1}
-  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ImplicitCom: 1
-  m_ImplicitTensor: 1
-  m_UseGravity: 1
-  m_IsKinematic: 0
-  m_Interpolate: 0
-  m_Constraints: 0
-  m_CollisionDetection: 0
 --- !u!114 &833210571070049984
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -645,7 +561,7 @@ MonoBehaviour:
   ammoPart: 1
   shellSpeed: 0
   pelletForce: 80
-  pelletRB: {fileID: 3176788883132080155}
+  pelletRB: {fileID: 0}
   shellRB: {fileID: 0}
   shellLifeSP: 5
   pelletLifeSP: 8
@@ -822,7 +738,6 @@ GameObject:
   - component: {fileID: 8830068398056030251}
   - component: {fileID: 395402138221067380}
   - component: {fileID: 8583380195240957215}
-  - component: {fileID: 8569024526196515794}
   - component: {fileID: 7944565652124481956}
   m_Layer: 0
   m_Name: Pellet (1)
@@ -840,7 +755,7 @@ Transform:
   m_GameObject: {fileID: 2000473196003953461}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.45, z: 0}
+  m_LocalPosition: {x: 0.17004013, y: 0.45, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children:
@@ -925,33 +840,6 @@ SphereCollider:
   serializedVersion: 3
   m_Radius: 0.5
   m_Center: {x: 0, y: 0, z: 0}
---- !u!54 &8569024526196515794
-Rigidbody:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2000473196003953461}
-  serializedVersion: 5
-  m_Mass: 1
-  m_LinearDamping: 0
-  m_AngularDamping: 0.05
-  m_CenterOfMass: {x: 0, y: 0, z: 0}
-  m_InertiaTensor: {x: 1, y: 1, z: 1}
-  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ImplicitCom: 1
-  m_ImplicitTensor: 1
-  m_UseGravity: 1
-  m_IsKinematic: 0
-  m_Interpolate: 0
-  m_Constraints: 0
-  m_CollisionDetection: 0
 --- !u!114 &7944565652124481956
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -968,7 +856,7 @@ MonoBehaviour:
   ammoPart: 1
   shellSpeed: 0
   pelletForce: 80
-  pelletRB: {fileID: 8569024526196515794}
+  pelletRB: {fileID: 0}
   shellRB: {fileID: 0}
   shellLifeSP: 5
   pelletLifeSP: 8
@@ -1306,7 +1194,6 @@ GameObject:
   - component: {fileID: 7131155879753711148}
   - component: {fileID: 5151123408024581177}
   - component: {fileID: 8359078280072077530}
-  - component: {fileID: 7566621195597694982}
   - component: {fileID: 4521512280161792907}
   m_Layer: 0
   m_Name: Pellet (2)
@@ -1324,7 +1211,7 @@ Transform:
   m_GameObject: {fileID: 5090393276914120911}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.01, z: 0.91}
+  m_LocalPosition: {x: 0.17004013, y: 0.01, z: 0.91}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children:
@@ -1410,33 +1297,6 @@ SphereCollider:
   serializedVersion: 3
   m_Radius: 0.5
   m_Center: {x: 0, y: 0, z: 0}
---- !u!54 &7566621195597694982
-Rigidbody:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5090393276914120911}
-  serializedVersion: 5
-  m_Mass: 1
-  m_LinearDamping: 0
-  m_AngularDamping: 0.05
-  m_CenterOfMass: {x: 0, y: 0, z: 0}
-  m_InertiaTensor: {x: 1, y: 1, z: 1}
-  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ImplicitCom: 1
-  m_ImplicitTensor: 1
-  m_UseGravity: 1
-  m_IsKinematic: 0
-  m_Interpolate: 0
-  m_Constraints: 0
-  m_CollisionDetection: 0
 --- !u!114 &4521512280161792907
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1453,7 +1313,7 @@ MonoBehaviour:
   ammoPart: 1
   shellSpeed: 0
   pelletForce: 80
-  pelletRB: {fileID: 7566621195597694982}
+  pelletRB: {fileID: 0}
   shellRB: {fileID: 0}
   shellLifeSP: 5
   pelletLifeSP: 8
@@ -1632,10 +1492,10 @@ GameObject:
   - component: {fileID: 8165660691837266468}
   - component: {fileID: 7901372089180042984}
   - component: {fileID: 2808896118579445586}
-  - component: {fileID: 7608453042991441943}
   - component: {fileID: -7829403158276272083}
   - component: {fileID: 5340100032547582609}
   - component: {fileID: -3819799338628394343}
+  - component: {fileID: 6569160508038893650}
   m_Layer: 0
   m_Name: Pellet
   m_TagString: Ammo
@@ -1652,7 +1512,7 @@ Transform:
   m_GameObject: {fileID: 6225791967250753427}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 26.88162, y: 0.519, z: -19.70998}
+  m_LocalPosition: {x: 26.8956, y: 0.519, z: -19.70998}
   m_LocalScale: {x: 0.02, y: 0.02, z: 0.02}
   m_ConstrainProportionsScale: 1
   m_Children:
@@ -1742,33 +1602,6 @@ SphereCollider:
   serializedVersion: 3
   m_Radius: 4
   m_Center: {x: 0, y: 0, z: 0}
---- !u!54 &7608453042991441943
-Rigidbody:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6225791967250753427}
-  serializedVersion: 5
-  m_Mass: 1
-  m_LinearDamping: 0
-  m_AngularDamping: 0.05
-  m_CenterOfMass: {x: 0, y: 0, z: 0}
-  m_InertiaTensor: {x: 1, y: 1, z: 1}
-  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ImplicitCom: 1
-  m_ImplicitTensor: 1
-  m_UseGravity: 1
-  m_IsKinematic: 0
-  m_Interpolate: 0
-  m_Constraints: 0
-  m_CollisionDetection: 0
 --- !u!114 &-7829403158276272083
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1811,8 +1644,8 @@ MonoBehaviour:
   ShowTopMostFoldoutHeaderGroup: 1
   ammoPart: 1
   shellSpeed: 0
-  pelletForce: 80
-  pelletRB: {fileID: 7608453042991441943}
+  pelletForce: 350
+  pelletRB: {fileID: 6569160508038893650}
   shellRB: {fileID: 0}
   shellLifeSP: 5
   pelletLifeSP: 8
@@ -1862,6 +1695,33 @@ MonoBehaviour:
   SwitchTransformSpaceWhenParented: 0
   Interpolate: 1
   SlerpPosition: 0
+--- !u!54 &6569160508038893650
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6225791967250753427}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 0
+  m_Interpolate: 0
+  m_Constraints: 0
+  m_CollisionDetection: 0
 --- !u!1 &6251683564085056495
 GameObject:
   m_ObjectHideFlags: 0
@@ -1889,7 +1749,7 @@ Transform:
   m_GameObject: {fileID: 6251683564085056495}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.4, y: -0.66, z: -9.835529}
+  m_LocalPosition: {x: -0.22995996, y: -0.66, z: -9.835529}
   m_LocalScale: {x: 2, y: 2, z: 2}
   m_ConstrainProportionsScale: 1
   m_Children: []
@@ -7033,7 +6893,6 @@ GameObject:
   - component: {fileID: 1598429181925329200}
   - component: {fileID: 2628604862398909151}
   - component: {fileID: 7385561432668717960}
-  - component: {fileID: 7850184430960323158}
   - component: {fileID: 5483185348840795406}
   m_Layer: 0
   m_Name: Pellet
@@ -7135,33 +6994,6 @@ SphereCollider:
   serializedVersion: 3
   m_Radius: 0.5
   m_Center: {x: 0, y: 0, z: 0}
---- !u!54 &7850184430960323158
-Rigidbody:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7662371051221945823}
-  serializedVersion: 5
-  m_Mass: 1
-  m_LinearDamping: 0
-  m_AngularDamping: 0.05
-  m_CenterOfMass: {x: 0, y: 0, z: 0}
-  m_InertiaTensor: {x: 1, y: 1, z: 1}
-  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ImplicitCom: 1
-  m_ImplicitTensor: 1
-  m_UseGravity: 1
-  m_IsKinematic: 0
-  m_Interpolate: 0
-  m_Constraints: 0
-  m_CollisionDetection: 0
 --- !u!114 &5483185348840795406
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7178,7 +7010,7 @@ MonoBehaviour:
   ammoPart: 1
   shellSpeed: 0
   pelletForce: 80
-  pelletRB: {fileID: 7850184430960323158}
+  pelletRB: {fileID: 0}
   shellRB: {fileID: 0}
   shellLifeSP: 5
   pelletLifeSP: 8
@@ -7194,7 +7026,6 @@ GameObject:
   - component: {fileID: 3122217967904670513}
   - component: {fileID: 763885157959718529}
   - component: {fileID: 610668616170506411}
-  - component: {fileID: 3666834123898043190}
   - component: {fileID: 8735307862354412644}
   m_Layer: 0
   m_Name: Pellet
@@ -7296,33 +7127,6 @@ SphereCollider:
   serializedVersion: 3
   m_Radius: 0.5
   m_Center: {x: 0, y: 0, z: 0}
---- !u!54 &3666834123898043190
-Rigidbody:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7815760892414483805}
-  serializedVersion: 5
-  m_Mass: 1
-  m_LinearDamping: 0
-  m_AngularDamping: 0.05
-  m_CenterOfMass: {x: 0, y: 0, z: 0}
-  m_InertiaTensor: {x: 1, y: 1, z: 1}
-  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ImplicitCom: 1
-  m_ImplicitTensor: 1
-  m_UseGravity: 1
-  m_IsKinematic: 0
-  m_Interpolate: 0
-  m_Constraints: 0
-  m_CollisionDetection: 0
 --- !u!114 &8735307862354412644
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7339,7 +7143,7 @@ MonoBehaviour:
   ammoPart: 1
   shellSpeed: 0
   pelletForce: 80
-  pelletRB: {fileID: 3666834123898043190}
+  pelletRB: {fileID: 0}
   shellRB: {fileID: 0}
   shellLifeSP: 5
   pelletLifeSP: 8
@@ -7586,7 +7390,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7053918051154173601, guid: 0707898d3f02d8c499685d8871d5031a, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -17.49506
+      value: -17.32502
       objectReference: {fileID: 0}
     - target: {fileID: 7053918051154173601, guid: 0707898d3f02d8c499685d8871d5031a, type: 3}
       propertyPath: m_LocalPosition.y

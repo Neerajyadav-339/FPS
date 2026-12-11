@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using UnityEngine;
 using Unity.Netcode;
 
@@ -6,19 +7,27 @@ public abstract class Weapons : NetworkBehaviour
 {
     [SerializeField] private string weaponName;
     [SerializeField] private Sprite weaponIcon;
-
-    public Sprite WeaponIcon => weaponIcon;
     [SerializeField] private float damage;
     [SerializeField] private float fireRate;
     [SerializeField] private int magazineSize;
     [SerializeField] private float reloadSpeed;
     [SerializeField] private int currentAmmo;
 
+    [Header("Auto Reload")]
+    [SerializeField] private bool autoReloadWhenEmpty = true;
+    [SerializeField] private float autoReloadDelay = 0.2f;
+
     [SerializeField] private bool isFriendly;
     [SerializeField] private bool isEnemy;
 
     private readonly NetworkVariable<int> networkCurrentAmmo = new NetworkVariable<int>(
         0,
+        NetworkVariableReadPermission.Everyone,
+        NetworkVariableWritePermission.Server
+    );
+
+    private readonly NetworkVariable<bool> networkIsReloading = new NetworkVariable<bool>(
+        false,
         NetworkVariableReadPermission.Everyone,
         NetworkVariableWritePermission.Server
     );
@@ -30,6 +39,12 @@ public abstract class Weapons : NetworkBehaviour
     );
 
     public event Action<int, int> OnAmmoChanged;
+    public event Action<bool> OnReloadStateChanged;
+
+    private Coroutine reloadCoroutine;
+    private Coroutine autoReloadCoroutine;
+
+    public Sprite WeaponIcon => weaponIcon;
 
     public string WeaponName
     {
@@ -66,32 +81,53 @@ public abstract class Weapons : NetworkBehaviour
         get => IsSpawned ? networkCurrentAmmo.Value : currentAmmo;
         set
         {
-            currentAmmo = value;
+            currentAmmo = Mathf.Clamp(value, 0, Mathf.Max(magazineSize, value));
             if (IsSpawned && IsServer)
             {
-                networkCurrentAmmo.Value = value;
+                networkCurrentAmmo.Value = currentAmmo;
             }
         }
     }
-  
+
+    public bool IsReloading => IsSpawned && networkIsReloading.Value;
+
+    public ulong CurrentHolderClientId => networkWeaponHolderClientId.Value;
+
+    protected virtual void Awake()
+    {
+        // Subclasses initialize weapon stats here so values are ready before OnNetworkSpawn
+    }
+
     public override void OnNetworkSpawn()
     {
         base.OnNetworkSpawn();
 
         if (IsServer)
         {
+            if (currentAmmo <= 0 && magazineSize > 0)
+            {
+                currentAmmo = magazineSize;
+            }
+
             networkCurrentAmmo.Value = currentAmmo;
+            networkIsReloading.Value = false;
         }
 
         networkCurrentAmmo.OnValueChanged += HandleAmmoChanged;
+        networkIsReloading.OnValueChanged += HandleReloadStateChanged;
+
         currentAmmo = networkCurrentAmmo.Value;
         OnAmmoChanged?.Invoke(currentAmmo, magazineSize);
+        OnReloadStateChanged?.Invoke(networkIsReloading.Value);
     }
 
     public override void OnNetworkDespawn()
     {
         base.OnNetworkDespawn();
+
         networkCurrentAmmo.OnValueChanged -= HandleAmmoChanged;
+        networkIsReloading.OnValueChanged -= HandleReloadStateChanged;
+        StopReloadCoroutines();
     }
 
     private void HandleAmmoChanged(int previousValue, int newValue)
@@ -100,22 +136,101 @@ public abstract class Weapons : NetworkBehaviour
         OnAmmoChanged?.Invoke(newValue, magazineSize);
     }
 
+    private void HandleReloadStateChanged(bool previousValue, bool newValue)
+    {
+        OnReloadStateChanged?.Invoke(newValue);
+    }
+
     public abstract void Shoot(Vector3 aimPoint);
+
+    protected void ConsumeAmmoAndCheckAutoReload()
+    {
+        if (!IsServer) return;
+
+        CurrentAmmo = Mathf.Max(0, CurrentAmmo - 1);
+
+        if (autoReloadWhenEmpty && CurrentAmmo <= 0 && !networkIsReloading.Value)
+        {
+            if (autoReloadCoroutine != null) StopCoroutine(autoReloadCoroutine);
+            autoReloadCoroutine = StartCoroutine(AutoReloadDelayRoutine());
+        }
+    }
+
+    private IEnumerator AutoReloadDelayRoutine()
+    {
+        yield return new WaitForSeconds(autoReloadDelay);
+        autoReloadCoroutine = null;
+
+        if (IsServer && IsSpawned && IsBeingHeld() && CurrentAmmo <= 0 && !networkIsReloading.Value)
+        {
+            Reload();
+        }
+    }
 
     public virtual void Reload()
     {
-        // Base reload hook
+        if (!IsServer || !IsSpawned) return;
+        if (networkIsReloading.Value || CurrentAmmo >= MagazineSize) return;
+
+        if (autoReloadCoroutine != null)
+        {
+            StopCoroutine(autoReloadCoroutine);
+            autoReloadCoroutine = null;
+        }
+
+        if (reloadCoroutine != null) StopCoroutine(reloadCoroutine);
+        reloadCoroutine = StartCoroutine(ServerReloadRoutine());
     }
 
-    protected virtual void Start()
+    public void CancelReload()
     {
-        // Initialize weapon stats in subclasses
+        if (!IsServer) return;
+
+        StopReloadCoroutines();
+        if (IsSpawned && networkIsReloading.Value)
+        {
+            networkIsReloading.Value = false;
+        }
     }
 
-    protected virtual void Update()
+    private IEnumerator ServerReloadRoutine()
     {
-        // Base update hook
+        networkIsReloading.Value = true;
+        Debug.Log($"SERVER: Reloading {WeaponName} ({ReloadSpeed}s)...");
+
+        yield return new WaitForSeconds(Mathf.Max(ReloadSpeed, 0.25f));
+
+        if (IsServer && IsSpawned && IsBeingHeld())
+        {
+            CurrentAmmo = MagazineSize;
+            Debug.Log($"SERVER: {WeaponName} reloaded! Ammo: {CurrentAmmo}/{MagazineSize}");
+        }
+
+        if (IsServer && IsSpawned)
+        {
+            networkIsReloading.Value = false;
+        }
+
+        reloadCoroutine = null;
     }
+
+    private void StopReloadCoroutines()
+    {
+        if (reloadCoroutine != null)
+        {
+            StopCoroutine(reloadCoroutine);
+            reloadCoroutine = null;
+        }
+
+        if (autoReloadCoroutine != null)
+        {
+            StopCoroutine(autoReloadCoroutine);
+            autoReloadCoroutine = null;
+        }
+    }
+
+    protected virtual void Start() { }
+    protected virtual void Update() { }
 
     // =========================================================
     // NETWORK WEAPON HOLDER
@@ -124,9 +239,8 @@ public abstract class Weapons : NetworkBehaviour
     public bool IsBeingHeld()
     {
         return networkWeaponHolderClientId.Value != ulong.MaxValue;
-
     }
-    public ulong CurrentHolderClientId => networkWeaponHolderClientId.Value;
+
     public void SetWeaponHolder(ulong clientId)
     {
         if (IsServer)

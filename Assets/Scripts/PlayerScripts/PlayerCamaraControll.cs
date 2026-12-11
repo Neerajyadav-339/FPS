@@ -15,6 +15,7 @@ public class PlayerCamaraControll : NetworkBehaviour
     public float touchSensitivity = 0.2f;
     public float heightCamara = 5f;
     public float distanceCamara = 2f;
+    public float shoulderOffsetX = 0.5f;
 
     private Transform player;
 
@@ -160,7 +161,8 @@ public class PlayerCamaraControll : NetworkBehaviour
         xRotation = Mathf.Clamp(xRotation, -40f, 60f);
 
         transform.localRotation = Quaternion.Euler(xRotation, 0f, 0f);
-        transform.localPosition = new Vector3(0f, heightCamara, -distanceCamara);
+        transform.localPosition = new Vector3(shoulderOffsetX, heightCamara, -distanceCamara);
+
     }
 
     private bool IsPositionOverUI(Vector2 screenPos)

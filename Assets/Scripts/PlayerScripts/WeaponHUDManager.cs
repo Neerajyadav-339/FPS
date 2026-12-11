@@ -35,18 +35,20 @@ public class WeaponHUDManager : MonoBehaviour
 
     private void OnDestroy()
     {
-        if (equippedWeapon != null)
-        {
-            equippedWeapon.OnAmmoChanged -= UpdateAmmoDisplay;
-        }
-
+        UnsubscribeWeapon();
         if (Instance == this) Instance = null;
     }
 
-    // Wire your PickupPromptPanel Button's OnClick() to this method
+    // Wire PickupPromptPanel Button OnClick() to this
     public void OnPickupPromptClicked()
     {
         PlayerWeaponContraroll.LocalPlayer?.RequestPickupNearbyWeapon();
+    }
+
+    // Wire ReloadButton OnClick() to this
+    public void OnReloadButtonClicked()
+    {
+        PlayerWeaponContraroll.LocalPlayer?.RequestReloadCurrentWeapon();
     }
 
     public void ShowPickupPrompt(Weapons weapon)
@@ -81,11 +83,7 @@ public class WeaponHUDManager : MonoBehaviour
 
     public void SetEquippedWeapon(Weapons weapon)
     {
-        if (equippedWeapon != null)
-        {
-            equippedWeapon.OnAmmoChanged -= UpdateAmmoDisplay;
-        }
-
+        UnsubscribeWeapon();
         equippedWeapon = weapon;
 
         if (equippedWeapon == null)
@@ -95,6 +93,7 @@ public class WeaponHUDManager : MonoBehaviour
         }
 
         equippedWeapon.OnAmmoChanged += UpdateAmmoDisplay;
+        equippedWeapon.OnReloadStateChanged += HandleReloadStateChanged;
 
         if (equippedWeaponIcon != null)
         {
@@ -108,16 +107,16 @@ public class WeaponHUDManager : MonoBehaviour
             equippedWeaponNameText.text = equippedWeapon.WeaponName;
         }
 
-        UpdateAmmoDisplay(equippedWeapon.CurrentAmmo, equippedWeapon.MagazineSize);
+        if (equippedWeapon.IsReloading)
+            HandleReloadStateChanged(true);
+        else
+            UpdateAmmoDisplay(equippedWeapon.CurrentAmmo, equippedWeapon.MagazineSize);
     }
 
     public void ClearEquippedWeapon()
     {
-        if (equippedWeapon != null)
-        {
-            equippedWeapon.OnAmmoChanged -= UpdateAmmoDisplay;
-            equippedWeapon = null;
-        }
+        UnsubscribeWeapon();
+        equippedWeapon = null;
 
         if (equippedWeaponIcon != null)
         {
@@ -144,11 +143,39 @@ public class WeaponHUDManager : MonoBehaviour
             dragToDropHint.SetActive(visible);
     }
 
+    private void UnsubscribeWeapon()
+    {
+        if (equippedWeapon != null)
+        {
+            equippedWeapon.OnAmmoChanged -= UpdateAmmoDisplay;
+            equippedWeapon.OnReloadStateChanged -= HandleReloadStateChanged;
+        }
+    }
+
+    private void HandleReloadStateChanged(bool isReloading)
+    {
+        if (equippedAmmoText == null) return;
+
+        if (isReloading)
+        {
+            equippedAmmoText.text = "Reloading...";
+        }
+        else if (equippedWeapon != null)
+        {
+            UpdateAmmoDisplay(equippedWeapon.CurrentAmmo, equippedWeapon.MagazineSize);
+        }
+    }
+
     private void UpdateAmmoDisplay(int currentAmmo, int magazineSize)
     {
-        if (equippedAmmoText != null)
+        if (equippedAmmoText == null) return;
+
+        if (equippedWeapon != null && equippedWeapon.IsReloading)
         {
-            equippedAmmoText.text = $"{currentAmmo} / {magazineSize}";
+            equippedAmmoText.text = "Reloading...";
+            return;
         }
+
+        equippedAmmoText.text = $"{currentAmmo} / {magazineSize}";
     }
 }

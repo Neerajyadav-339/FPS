@@ -111,6 +111,8 @@ public class PlayerHealth : NetworkBehaviour
         networkHealth.Value = updatedHealth;
 
         PlayDamageFeedbackClientRpc(RpcTarget.Single(OwnerClientId, RpcTargetUse.Temp));
+        ShowAttackerHitmarkerClientRpc(RpcTarget.Single(attackerClientId, RpcTargetUse.Temp));
+
 
         if (updatedHealth <= 0f)
         {
@@ -165,6 +167,13 @@ public class PlayerHealth : NetworkBehaviour
     {
         GameHUDManager.Instance?.FlashDamageEffect();
     }
+
+    [Rpc(SendTo.SpecifiedInParams)]
+    private void ShowAttackerHitmarkerClientRpc(RpcParams rpcParams = default)
+    {
+        CrosshairUI.Instance?.ShowHitmarker();
+    }
+
 
     [Rpc(SendTo.SpecifiedInParams)]
     private void TeleportOwnerClientRpc(Vector3 spawnPos, Quaternion spawnRot, RpcParams rpcParams = default)

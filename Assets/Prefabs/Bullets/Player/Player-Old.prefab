@@ -191,14 +191,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 2192368576
+  GlobalObjectIdHash: 3138453147
   InScenePlacedSourceGlobalObjectIdHash: 3138453147
   m_InScenePlacedDisabledByDefault: 1
   DeferredDespawnTick: 0
   Ownership: 1
   AlwaysReplicateAsRoot: 0
   SynchronizeTransform: 1
-  m_InScenePlaced: 1
+  m_InScenePlaced: 0
   ActiveSceneSynchronization: 0
   SceneMigrationSynchronization: 0
   SpawnWithObservers: 1
@@ -225,6 +225,9 @@ MonoBehaviour:
   sprintSpeed: 10
   playerRB: {fileID: 0}
   isoffGround: 1
+  isCrouching: 0
+  isStanding: 1
+  isProne: 0
 --- !u!114 &6042174373214716086
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -238,8 +241,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerWeaponContraroll
   ShowTopMostFoldoutHeaderGroup: 1
+  weaponAnimation: {fileID: 0}
   currentWeapon: {fileID: 0}
   currentWeaponScript: {fileID: 0}
+  pickupRange: 2.8
+  scanInterval: 0.1
+  maxAimDistance: 150
+  aimLayerMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
   holder: {fileID: 3198615437750096153}
   playerMovementScript: {fileID: 0}
   isHoldingWeapon: 0
@@ -1556,10 +1566,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bf8faf0363ecc5e408e82e106e604362, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerCamaraControll
+  ShowTopMostFoldoutHeaderGroup: 1
   mouseSensitivity: 100
+  touchSensitivity: 0.2
   heightCamara: 5
   distanceCamara: 2
-  player: {fileID: 928216978548410194}
+  shoulderOffsetX: 0.5
   xRotation: 1
   yRotation: 0
 --- !u!1 &9206267540164833032

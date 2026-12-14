@@ -90,7 +90,7 @@ public class PlayerCamaraControll : NetworkBehaviour
 
     private void LateUpdate()
     {
-        if (!IsOwner || player == null)
+        if (!IsOwner || player == null || HUDLayoutManager.IsCustomizing)
             return;
 
         LookMovement();

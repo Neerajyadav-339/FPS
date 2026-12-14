@@ -46,6 +46,9 @@ public class MainGameHandlerScript : MonoBehaviour
 
     public void MenuPanel()
     {
+        if (HUDLayoutManager.IsCustomizing)
+            HUDLayoutManager.Instance?.CancelAndClose();
+
         if (settingsPanel != null) settingsPanel.SetActive(false);
         if (menuPanel != null) menuPanel.SetActive(true);
     }
@@ -67,8 +70,19 @@ public class MainGameHandlerScript : MonoBehaviour
         if (menuPanel != null) menuPanel.SetActive(true);
     }
 
+    // Wire your "Customize Controls" button inside Settings_Panel to this
+    public void OpenHUDCustomizePanel()
+    {
+        if (menuPanel != null) menuPanel.SetActive(false);
+        if (settingsPanel != null) settingsPanel.SetActive(false);
+        HUDLayoutManager.Instance?.OpenCustomizeMode();
+    }
+
     private void CloseAllPanels()
     {
+        if (HUDLayoutManager.IsCustomizing)
+            HUDLayoutManager.Instance?.CancelAndClose();
+
         if (menuPanel != null) menuPanel.SetActive(false);
         if (settingsPanel != null) settingsPanel.SetActive(false);
     }

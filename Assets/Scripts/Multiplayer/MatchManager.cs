@@ -12,9 +12,12 @@ public class MatchManager : NetworkBehaviour
 
     public int KillsToWin => killsToWin;
     public bool IsMatchOver => networkIsMatchOver.Value;
-    public ulong WinnerClientId => networkWinnerClientId.Value;
+    public int TeamRedKills => networkTeamRedKills.Value;
+    public int TeamBlueKills => networkTeamBlueKills.Value;
+    public TeamType WinnerTeam => (TeamType)networkWinnerTeam.Value;
+    public int LocalPlayerKills { get; private set; }
 
-    public event Action<ulong, int> OnMatchEnded;
+    public event Action<TeamType, int> OnMatchEnded;
 
     private readonly Dictionary<ulong, int> serverKillsByClient = new Dictionary<ulong, int>();
 
@@ -24,27 +27,23 @@ public class MatchManager : NetworkBehaviour
         NetworkVariableWritePermission.Server
     );
 
-    private readonly NetworkVariable<ulong> networkWinnerClientId = new NetworkVariable<ulong>(
-        ulong.MaxValue,
-        NetworkVariableReadPermission.Everyone,
-        NetworkVariableWritePermission.Server
-    );
-
-    private readonly NetworkVariable<ulong> networkLeaderClientId = new NetworkVariable<ulong>(
-        ulong.MaxValue,
-        NetworkVariableReadPermission.Everyone,
-        NetworkVariableWritePermission.Server
-    );
-
-    private readonly NetworkVariable<int> networkLeaderKills = new NetworkVariable<int>(
+    private readonly NetworkVariable<byte> networkWinnerTeam = new NetworkVariable<byte>(
         0,
         NetworkVariableReadPermission.Everyone,
         NetworkVariableWritePermission.Server
     );
 
-    public int LocalPlayerKills { get; private set; }
-    public ulong LeaderClientId => networkLeaderClientId.Value;
-    public int LeaderKills => networkLeaderKills.Value;
+    private readonly NetworkVariable<int> networkTeamRedKills = new NetworkVariable<int>(
+        0,
+        NetworkVariableReadPermission.Everyone,
+        NetworkVariableWritePermission.Server
+    );
+
+    private readonly NetworkVariable<int> networkTeamBlueKills = new NetworkVariable<int>(
+        0,
+        NetworkVariableReadPermission.Everyone,
+        NetworkVariableWritePermission.Server
+    );
 
     private void Awake()
     {
@@ -55,17 +54,15 @@ public class MatchManager : NetworkBehaviour
     {
         base.OnNetworkSpawn();
 
-        networkLeaderKills.OnValueChanged += HandleLeaderChanged;
-        networkLeaderClientId.OnValueChanged += HandleLeaderIdChanged;
+        networkTeamRedKills.OnValueChanged += HandleTeamScoreChanged;
+        networkTeamBlueKills.OnValueChanged += HandleTeamScoreChanged;
         networkIsMatchOver.OnValueChanged += HandleMatchOverChanged;
 
-        if (GameHUDManager.Instance != null)
+        PushScoresToHUD();
+
+        if (IsMatchOver)
         {
-            GameHUDManager.Instance.UpdateKillsUI(LocalPlayerKills, killsToWin, LeaderClientId, LeaderKills);
-            if (IsMatchOver)
-            {
-                GameHUDManager.Instance.ShowMatchOverUI(WinnerClientId);
-            }
+            GameHUDManager.Instance?.ShowTeamMatchOverUI(WinnerTeam);
         }
     }
 
@@ -73,8 +70,8 @@ public class MatchManager : NetworkBehaviour
     {
         base.OnNetworkDespawn();
 
-        networkLeaderKills.OnValueChanged -= HandleLeaderChanged;
-        networkLeaderClientId.OnValueChanged -= HandleLeaderIdChanged;
+        networkTeamRedKills.OnValueChanged -= HandleTeamScoreChanged;
+        networkTeamBlueKills.OnValueChanged -= HandleTeamScoreChanged;
         networkIsMatchOver.OnValueChanged -= HandleMatchOverChanged;
     }
 
@@ -89,34 +86,50 @@ public class MatchManager : NetworkBehaviour
         if (!IsServer || networkIsMatchOver.Value) return;
         if (killerClientId == ulong.MaxValue || killerClientId == victimClientId) return;
 
+        TeamType killerTeam = TeamLobbyManager.Instance != null
+            ? TeamLobbyManager.Instance.GetPlayerTeam(killerClientId)
+            : TeamType.TeamRed;
+
+        TeamType victimTeam = TeamLobbyManager.Instance != null
+            ? TeamLobbyManager.Instance.GetPlayerTeam(victimClientId)
+            : TeamType.TeamBlue;
+
+        // Ignore team kills
+        if (killerTeam == TeamType.None || killerTeam == victimTeam)
+            return;
+
         if (!serverKillsByClient.ContainsKey(killerClientId))
-        {
             serverKillsByClient[killerClientId] = 0;
-        }
 
         serverKillsByClient[killerClientId]++;
-        int killerKills = serverKillsByClient[killerClientId];
+        int killerPersonalKills = serverKillsByClient[killerClientId];
 
-        Debug.Log($"KILL REGISTERED | Killer: Player {killerClientId} ({killerKills}/{killsToWin}) | Victim: Player {victimClientId}");
-
-        if (killerKills > networkLeaderKills.Value)
+        int updatedTeamScore;
+        if (killerTeam == TeamType.TeamRed)
         {
-            networkLeaderKills.Value = killerKills;
-            networkLeaderClientId.Value = killerClientId;
+            networkTeamRedKills.Value++;
+            updatedTeamScore = networkTeamRedKills.Value;
+        }
+        else
+        {
+            networkTeamBlueKills.Value++;
+            updatedTeamScore = networkTeamBlueKills.Value;
         }
 
         UpdatePlayerKillsClientRpc(
-            killerKills,
+            killerPersonalKills,
             RpcTarget.Single(killerClientId, RpcTargetUse.Temp)
         );
 
-        BroadcastKillFeedRpc(killerClientId, victimClientId, killerKills);
+        string killerTag = killerTeam == TeamType.TeamRed ? "[RED]" : "[BLUE]";
+        string victimTag = victimTeam == TeamType.TeamRed ? "[RED]" : "[BLUE]";
+        BroadcastKillFeedRpc($"{killerTag} Player {killerClientId} eliminated {victimTag} Player {victimClientId}");
 
-        if (killerKills >= killsToWin)
+        if (updatedTeamScore >= killsToWin)
         {
-            networkWinnerClientId.Value = killerClientId;
+            networkWinnerTeam.Value = (byte)killerTeam;
             networkIsMatchOver.Value = true;
-            AnnounceWinnerRpc(killerClientId, killerKills);
+            AnnounceWinnerRpc((byte)killerTeam, updatedTeamScore);
         }
     }
 
@@ -124,37 +137,43 @@ public class MatchManager : NetworkBehaviour
     private void UpdatePlayerKillsClientRpc(int newLocalKills, RpcParams rpcParams = default)
     {
         LocalPlayerKills = newLocalKills;
-        GameHUDManager.Instance?.UpdateKillsUI(LocalPlayerKills, killsToWin, LeaderClientId, LeaderKills);
+        PushScoresToHUD();
     }
 
     [Rpc(SendTo.Everyone)]
-    private void BroadcastKillFeedRpc(ulong killerClientId, ulong victimClientId, int killerKills)
+    private void BroadcastKillFeedRpc(string message)
     {
-        GameHUDManager.Instance?.ShowKillFeedMessage($"Player {killerClientId} eliminated Player {victimClientId} ({killerKills}/{killsToWin})");
+        GameHUDManager.Instance?.ShowKillFeedMessage(message);
     }
 
     [Rpc(SendTo.Everyone)]
-    private void AnnounceWinnerRpc(ulong winnerClientId, int finalKills)
+    private void AnnounceWinnerRpc(byte winnerTeamByte, int finalTeamKills)
     {
-        OnMatchEnded?.Invoke(winnerClientId, finalKills);
-        GameHUDManager.Instance?.ShowMatchOverUI(winnerClientId);
+        TeamType winner = (TeamType)winnerTeamByte;
+        OnMatchEnded?.Invoke(winner, finalTeamKills);
+        GameHUDManager.Instance?.ShowTeamMatchOverUI(winner);
     }
 
-    private void HandleLeaderChanged(int previousValue, int newValue)
+    private void HandleTeamScoreChanged(int previousValue, int newValue)
     {
-        GameHUDManager.Instance?.UpdateKillsUI(LocalPlayerKills, killsToWin, LeaderClientId, newValue);
-    }
-
-    private void HandleLeaderIdChanged(ulong previousValue, ulong newValue)
-    {
-        GameHUDManager.Instance?.UpdateKillsUI(LocalPlayerKills, killsToWin, newValue, LeaderKills);
+        PushScoresToHUD();
     }
 
     private void HandleMatchOverChanged(bool previousValue, bool newValue)
     {
         if (newValue)
         {
-            GameHUDManager.Instance?.ShowMatchOverUI(WinnerClientId);
+            GameHUDManager.Instance?.ShowTeamMatchOverUI(WinnerTeam);
         }
+    }
+
+    private void PushScoresToHUD()
+    {
+        GameHUDManager.Instance?.UpdateTeamScoreUI(
+            networkTeamRedKills.Value,
+            networkTeamBlueKills.Value,
+            LocalPlayerKills,
+            killsToWin
+        );
     }
 }

@@ -106,6 +106,12 @@ public class PlayerHealth : NetworkBehaviour
 
         // Prevent self-damage
         if (attackerClientId == OwnerClientId) return;
+        if (TeamLobbyManager.Instance != null &&
+    TeamLobbyManager.Instance.AreTeammates(attackerClientId, OwnerClientId))
+        {
+            return;
+        }
+
 
         float updatedHealth = Mathf.Max(0f, networkHealth.Value - damageAmount);
         networkHealth.Value = updatedHealth;
@@ -148,8 +154,12 @@ public class PlayerHealth : NetworkBehaviour
 
         if (PlayerSpawner.Instance != null)
         {
-            PlayerSpawner.Instance.GetSpawnPositionAndRotation(out spawnPos, out spawnRot);
+            TeamType myTeam = TeamLobbyManager.Instance != null
+                ? TeamLobbyManager.Instance.GetPlayerTeam(OwnerClientId)
+                : TeamType.TeamRed;
+            PlayerSpawner.Instance.GetSpawnPositionAndRotation(myTeam, out spawnPos, out spawnRot);
         }
+
 
         networkHealth.Value = maxHealth;
         networkIsDead.Value = false;
@@ -212,13 +222,14 @@ public class PlayerHealth : NetworkBehaviour
         }
     }
 
-    private void HandleMatchEnded(ulong winnerId, int winnerKills)
+    private void HandleMatchEnded(TeamType winnerTeam, int winnerKills)
     {
         if (IsOwner)
         {
             SetLocalControlsEnabled(false);
         }
     }
+
 
     private void ApplyAliveOrDeadState(bool isNowDead)
     {

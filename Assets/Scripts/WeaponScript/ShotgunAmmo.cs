@@ -116,6 +116,11 @@ public class ShotgunAmmo : NetworkBehaviour
         {
             if (hitPlayer.OwnerClientId == shooterClientId)
                 return;
+            if (TeamLobbyManager.Instance != null && TeamLobbyManager.Instance.AreTeammates(shooterClientId, hitPlayer.OwnerClientId))
+            {
+                return;
+            }
+
 
             hitPlayer.TakeDamage(pelletDamage, shooterClientId);
             DespawnSelf();

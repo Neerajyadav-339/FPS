@@ -60,11 +60,11 @@ public class GameHUDManager : MonoBehaviour
 
         if (MatchManager.Instance != null)
         {
-            UpdateKillsUI(
+            UpdateTeamScoreUI(
+                MatchManager.Instance.TeamRedKills,
+                MatchManager.Instance.TeamBlueKills,
                 MatchManager.Instance.LocalPlayerKills,
-                MatchManager.Instance.KillsToWin,
-                MatchManager.Instance.LeaderClientId,
-                MatchManager.Instance.LeaderKills
+                MatchManager.Instance.KillsToWin
             );
         }
     }
@@ -187,4 +187,50 @@ public class GameHUDManager : MonoBehaviour
         yield return new WaitForSeconds(killFeedDuration);
         killFeedText.text = string.Empty;
     }
+    public void UpdateTeamScoreUI(int redKills, int blueKills, int localKills, int killsToWin)
+    {
+        if (killsText != null)
+        {
+            killsText.text = $"Your Kills: {localKills}";
+        }
+
+        if (leaderText != null)
+        {
+            string matchup = TeamLobbyManager.Instance != null
+                ? $" ({TeamLobbyManager.Instance.GetMatchupLabel()})"
+                : string.Empty;
+            leaderText.text = $"RED {redKills} - {blueKills} BLUE  |  Goal: {killsToWin}{matchup}";
+        }
+    }
+
+    public void ShowTeamMatchOverUI(TeamType winnerTeam)
+    {
+        if (respawnPanel != null) respawnPanel.SetActive(false);
+        if (matchOverPanel != null) matchOverPanel.SetActive(true);
+
+        TeamType localTeam = TeamLobbyManager.Instance != null
+            ? TeamLobbyManager.Instance.GetLocalPlayerTeam()
+            : TeamType.None;
+
+        bool isLocalWinner = localTeam != TeamType.None && localTeam == winnerTeam;
+        string winnerName = winnerTeam == TeamType.TeamRed ? "TEAM RED" : "TEAM BLUE";
+
+        if (winnerTitleText != null)
+        {
+            winnerTitleText.text = isLocalWinner ? "VICTORY!" : "DEFEAT";
+        }
+
+        if (winnerSubtitleText != null)
+        {
+            int targetKills = MatchManager.Instance != null ? MatchManager.Instance.KillsToWin : 10;
+            winnerSubtitleText.text = $"{winnerName} reached {targetKills} kills!";
+        }
+
+        if (hostRestartButton != null)
+        {
+            bool isHost = NetworkManager.Singleton != null && NetworkManager.Singleton.IsHost;
+            hostRestartButton.SetActive(isHost);
+        }
+    }
+
 }

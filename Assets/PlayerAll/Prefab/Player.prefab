@@ -186,6 +186,7 @@ MonoBehaviour:
   touchSensitivity: 0.2
   heightCamara: 2
   distanceCamara: 3
+  shoulderOffsetX: 0.5
   xRotation: 0
   yRotation: 0
 --- !u!1001 &1223745742524522442
@@ -289,6 +290,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 046e3509cb79e8a4b8cc8a10442522a7, type: 3}
       insertIndex: -1
       addedObject: {fileID: -4496488038154514268}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 046e3509cb79e8a4b8cc8a10442522a7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6524005336168221885}
   m_SourcePrefab: {fileID: 100100000, guid: 046e3509cb79e8a4b8cc8a10442522a7, type: 3}
 --- !u!4 &670528982943916034 stripped
 Transform:
@@ -442,6 +446,10 @@ MonoBehaviour:
   currentWeaponScript: {fileID: 0}
   pickupRange: 2.8
   scanInterval: 0.1
+  maxAimDistance: 150
+  aimLayerMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
   holder: {fileID: 1925059663581593206}
   playerMovementScript: {fileID: 0}
   isHoldingWeapon: 0
@@ -458,7 +466,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::OwnerNetworkTransform
   ShowTopMostFoldoutHeaderGroup: 1
-  NetworkTransformExpanded: 1
+  NetworkTransformExpanded: 0
   AutoOwnerAuthorityTickOffset: 1
   PositionInterpolationType: 0
   RotationInterpolationType: 0
@@ -603,3 +611,19 @@ MonoBehaviour:
   maxHealth: 100
   respawnDelay: 3
   visualRoot: {fileID: 0}
+--- !u!114 &6524005336168221885
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2034210401077371547}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1878aea05d503f34bae78e6c0cc9bd7d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerTeam
+  ShowTopMostFoldoutHeaderGroup: 1
+  teamIndicatorRenderers: []
+  redTeamColor: {r: 0.9, g: 0.2, b: 0.2, a: 1}
+  blueTeamColor: {r: 0.2, g: 0.45, b: 0.95, a: 1}

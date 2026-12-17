@@ -263,11 +263,17 @@ public class PlayerWeaponContraroll : NetworkBehaviour
             if (Vector3.Dot(hit.point - chestPos, localCamera.transform.forward) <= 0.1f) continue;
 
             PlayerHealth targetHealth = hit.collider.GetComponentInParent<PlayerHealth>();
-            if ((targetHealth != null && !targetHealth.IsOwner && !targetHealth.IsDead) ||
-                hit.collider.CompareTag("WildAnimal"))
+            bool isEnemyPlayer = targetHealth != null &&
+                                 !targetHealth.IsOwner &&
+                                 !targetHealth.IsDead &&
+                                 (TeamLobbyManager.Instance == null ||
+                                  !TeamLobbyManager.Instance.AreTeammates(OwnerClientId, targetHealth.OwnerClientId));
+
+            if (isEnemyPlayer || hit.collider.CompareTag("WildAnimal"))
             {
                 aimedAtEnemy = true;
             }
+
 
             return hit.point;
         }

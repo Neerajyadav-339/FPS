@@ -128,6 +128,10 @@ public class ArBullet : NetworkBehaviour
         {
             if (hitPlayer.OwnerClientId == shooterClientId || hitPlayer.IsDead)
                 return false;
+            if (TeamLobbyManager.Instance != null && TeamLobbyManager.Instance.AreTeammates(shooterClientId, hitPlayer.OwnerClientId))
+            {
+                return false;
+            }
 
             Debug.Log($"BULLET HIT | Shooter: Player {shooterClientId} -> Target: Player {hitPlayer.OwnerClientId} | Damage: {bulletDamage}");
             hitPlayer.TakeDamage(bulletDamage, shooterClientId);

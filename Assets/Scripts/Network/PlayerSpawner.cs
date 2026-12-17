@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using Unity.Netcode;
 
 public class PlayerSpawner : MonoBehaviour
@@ -9,29 +8,43 @@ public class PlayerSpawner : MonoBehaviour
     [Header("Player Prefab")]
     [SerializeField] private GameObject playerPrefab;
 
-    [Header("Spawn Settings")]
-    [SerializeField] private Transform[] spawnPoints;
-    [SerializeField] private float defaultSpawnY = 2.5f;
-    [SerializeField] private float fallbackSpacing = 3f;
+    [Header("Team Spawn Points")]
+    [SerializeField] private Transform[] teamRedSpawnPoints;
+    [SerializeField] private Transform[] teamBlueSpawnPoints;
 
-    private int nextSpawnIndex = 0;
+    [Header("Fallback Settings (Used if Spawn Arrays Are Empty)")]
+    [SerializeField] private float defaultSpawnY = 2.5f;
+    [SerializeField] private float fallbackTeamOffsetX = 15f;
+    [SerializeField] private float fallbackSpacingZ = 3f;
+
+    private int nextRedIndex = 0;
+    private int nextBlueIndex = 0;
 
     private void Awake()
     {
         Instance = this;
     }
 
-    private void OnEnable()
+    private void Start()
     {
-        if (NetworkManager.Singleton != null &&
-            NetworkManager.Singleton.IsServer &&
-            NetworkManager.Singleton.SceneManager != null)
+        // Only auto-spawn immediately if no TeamLobbyManager exists in the scene
+        if (TeamLobbyManager.Instance == null &&
+            NetworkManager.Singleton != null &&
+            NetworkManager.Singleton.IsServer)
         {
-            NetworkManager.Singleton.SceneManager.OnLoadComplete += HandleClientSceneLoaded;
+            foreach (ulong clientId in NetworkManager.Singleton.ConnectedClientsIds)
+            {
+                SpawnPlayerForClient(clientId);
+            }
         }
     }
 
-    private void Start()
+    private void OnDestroy()
+    {
+        if (Instance == this) Instance = null;
+    }
+
+    public void SpawnAllLobbyPlayers()
     {
         if (NetworkManager.Singleton == null || !NetworkManager.Singleton.IsServer)
             return;
@@ -42,47 +55,51 @@ public class PlayerSpawner : MonoBehaviour
         }
     }
 
-    private void OnDisable()
+    public void GetSpawnPositionAndRotation(TeamType team, out Vector3 spawnPos, out Quaternion spawnRot)
     {
-        if (NetworkManager.Singleton != null &&
-            NetworkManager.Singleton.SceneManager != null)
+        if (team == TeamType.TeamRed)
         {
-            NetworkManager.Singleton.SceneManager.OnLoadComplete -= HandleClientSceneLoaded;
-        }
-    }
-
-    private void OnDestroy()
-    {
-        if (Instance == this) Instance = null;
-    }
-
-    private void HandleClientSceneLoaded(ulong clientId, string sceneName, LoadSceneMode loadSceneMode)
-    {
-        if (!NetworkManager.Singleton.IsServer) return;
-        if (sceneName != gameObject.scene.name) return;
-
-        SpawnPlayerForClient(clientId);
-    }
-
-    public void GetSpawnPositionAndRotation(out Vector3 spawnPos, out Quaternion spawnRot)
-    {
-        if (spawnPoints != null && spawnPoints.Length > 0)
-        {
-            Transform point = spawnPoints[nextSpawnIndex % spawnPoints.Length];
-            spawnPos = point.position;
-            spawnRot = point.rotation;
+            if (teamRedSpawnPoints != null && teamRedSpawnPoints.Length > 0)
+            {
+                Transform pt = teamRedSpawnPoints[nextRedIndex % teamRedSpawnPoints.Length];
+                spawnPos = pt.position;
+                spawnRot = pt.rotation;
+            }
+            else
+            {
+                spawnPos = new Vector3(-fallbackTeamOffsetX, defaultSpawnY, (nextRedIndex % 4) * fallbackSpacingZ);
+                spawnRot = Quaternion.Euler(0f, 90f, 0f);
+            }
+            nextRedIndex++;
         }
         else
         {
-            spawnPos = new Vector3((nextSpawnIndex % 6) * fallbackSpacing, defaultSpawnY, 0f);
-            spawnRot = Quaternion.identity;
+            if (teamBlueSpawnPoints != null && teamBlueSpawnPoints.Length > 0)
+            {
+                Transform pt = teamBlueSpawnPoints[nextBlueIndex % teamBlueSpawnPoints.Length];
+                spawnPos = pt.position;
+                spawnRot = pt.rotation;
+            }
+            else
+            {
+                spawnPos = new Vector3(fallbackTeamOffsetX, defaultSpawnY, (nextBlueIndex % 4) * fallbackSpacingZ);
+                spawnRot = Quaternion.Euler(0f, -90f, 0f);
+            }
+            nextBlueIndex++;
         }
-
-        nextSpawnIndex++;
     }
 
-    private void SpawnPlayerForClient(ulong clientId)
+    // Backwards-compatible overload
+    public void GetSpawnPositionAndRotation(out Vector3 spawnPos, out Quaternion spawnRot)
     {
+        GetSpawnPositionAndRotation(TeamType.TeamRed, out spawnPos, out spawnRot);
+    }
+
+    public void SpawnPlayerForClient(ulong clientId)
+    {
+        if (NetworkManager.Singleton == null || !NetworkManager.Singleton.IsServer)
+            return;
+
         if (playerPrefab == null)
         {
             Debug.LogError("PlayerSpawner: Player Prefab is not assigned!");
@@ -95,7 +112,14 @@ public class PlayerSpawner : MonoBehaviour
             return;
         }
 
-        GetSpawnPositionAndRotation(out Vector3 spawnPos, out Quaternion spawnRot);
+        TeamType assignedTeam = TeamLobbyManager.Instance != null
+            ? TeamLobbyManager.Instance.GetPlayerTeam(clientId)
+            : TeamType.TeamRed;
+
+        if (assignedTeam == TeamType.None)
+            return;
+
+        GetSpawnPositionAndRotation(assignedTeam, out Vector3 spawnPos, out Quaternion spawnRot);
 
         GameObject playerInstance = Instantiate(playerPrefab, spawnPos, spawnRot);
         NetworkObject networkObject = playerInstance.GetComponent<NetworkObject>();
@@ -108,5 +132,11 @@ public class PlayerSpawner : MonoBehaviour
         }
 
         networkObject.SpawnAsPlayerObject(clientId, destroyWithScene: true);
+
+        PlayerTeam playerTeam = playerInstance.GetComponent<PlayerTeam>();
+        if (playerTeam != null)
+        {
+            playerTeam.SetTeamOnServer(assignedTeam);
+        }
     }
 }

@@ -54,6 +54,7 @@ public class TeamLobbyManager : NetworkBehaviour
 
     private void Awake()
     {
+        Screen.sleepTimeout = SleepTimeout.NeverSleep;
         Instance = this;
         lobbyPlayers = new NetworkList<LobbyPlayerState>();
     }
@@ -67,18 +68,25 @@ public class TeamLobbyManager : NetworkBehaviour
 
         if (IsServer)
         {
+            NetworkManager.OnClientConnectedCallback += HandleClientConnected;
             NetworkManager.OnClientDisconnectCallback += HandleClientDisconnected;
+
             if (NetworkManager.SceneManager != null)
             {
+                NetworkManager.SceneManager.OnSynchronizeComplete += HandleClientSynchronizeComplete;
                 NetworkManager.SceneManager.OnLoadComplete += HandleClientLoadedScene;
             }
 
-            // Register Host and any clients already connected
             foreach (ulong clientId in NetworkManager.ConnectedClientsIds)
             {
                 RegisterPlayerOnServer(clientId);
             }
         }
+        else
+        {
+            RequestRegisterInLobbyRpc();
+        }
+
 
         OnLobbyUpdated?.Invoke();
         if (networkIsMatchStarted.Value)
@@ -96,9 +104,12 @@ public class TeamLobbyManager : NetworkBehaviour
 
         if (IsServer && NetworkManager != null)
         {
+            NetworkManager.OnClientConnectedCallback -= HandleClientConnected;
             NetworkManager.OnClientDisconnectCallback -= HandleClientDisconnected;
+
             if (NetworkManager.SceneManager != null)
             {
+                NetworkManager.SceneManager.OnSynchronizeComplete -= HandleClientSynchronizeComplete;
                 NetworkManager.SceneManager.OnLoadComplete -= HandleClientLoadedScene;
             }
         }
@@ -107,6 +118,7 @@ public class TeamLobbyManager : NetworkBehaviour
     public override void OnDestroy()
     {
         base.OnDestroy();
+        lobbyPlayers?.Dispose();
         if (Instance == this) Instance = null;
     }
 
@@ -114,13 +126,36 @@ public class TeamLobbyManager : NetworkBehaviour
     // SERVER ROSTER & TEAM ASSIGNMENT
     // =========================================================
 
+    private void HandleClientConnected(ulong clientId)
+    {
+        if (!IsServer) return;
+
+        RegisterPlayerOnServer(clientId);
+
+        if (networkIsMatchStarted.Value && PlayerSpawner.Instance != null)
+        {
+            PlayerSpawner.Instance.SpawnPlayerForClient(clientId);
+        }
+    }
+
+    private void HandleClientSynchronizeComplete(ulong clientId)
+    {
+        if (!IsServer) return;
+
+        RegisterPlayerOnServer(clientId);
+
+        if (networkIsMatchStarted.Value && PlayerSpawner.Instance != null)
+        {
+            PlayerSpawner.Instance.SpawnPlayerForClient(clientId);
+        }
+    }
+
     private void HandleClientLoadedScene(ulong clientId, string sceneName, UnityEngine.SceneManagement.LoadSceneMode mode)
     {
         if (!IsServer || sceneName != gameObject.scene.name) return;
 
         RegisterPlayerOnServer(clientId);
 
-        // If a player joins after the match already started, spawn them straight onto their team
         if (networkIsMatchStarted.Value && PlayerSpawner.Instance != null)
         {
             PlayerSpawner.Instance.SpawnPlayerForClient(clientId);
@@ -161,13 +196,15 @@ public class TeamLobbyManager : NetworkBehaviour
         else if (redCount < maxPlayersPerTeam)
             assignedTeam = TeamType.TeamRed;
         else
-            assignedTeam = TeamType.None; // Lobby full (8/8)
+            assignedTeam = TeamType.None;
 
         lobbyPlayers.Add(new LobbyPlayerState
         {
             ClientId = clientId,
             Team = (byte)assignedTeam
         });
+
+        Debug.Log($"LOBBY: Registered Player {clientId} on {assignedTeam}");
     }
 
     [Rpc(SendTo.Server)]
@@ -219,7 +256,6 @@ public class TeamLobbyManager : NetworkBehaviour
             return true;
 #endif
 
-        // Allows any VS combination: 1v1, 2v1, 2v2, 2v4, 3v4, 4v4, etc.
         return redCount >= 1 && blueCount >= 1;
     }
 
@@ -228,8 +264,22 @@ public class TeamLobbyManager : NetworkBehaviour
         if (!IsServer || !CanStartMatch()) return;
 
         networkIsMatchStarted.Value = true;
+        NotifyMatchStartedRpc();
+
+        // Spawn players first so all clients enter gameplay immediately
         PlayerSpawner.Instance?.SpawnAllLobbyPlayers();
+
+        // Spawn map weapons staggered over time so the transport buffer never spikes
+        WeaponSpawner.Instance?.SpawnAllWeapons();
     }
+
+    [Rpc(SendTo.Everyone)]
+    private void NotifyMatchStartedRpc()
+    {
+        OnMatchStarted?.Invoke();
+    }
+
+
 
     // =========================================================
     // QUERIES & HELPERS
@@ -296,4 +346,16 @@ public class TeamLobbyManager : NetworkBehaviour
             OnMatchStarted?.Invoke();
         }
     }
+    [Rpc(SendTo.Server)]
+    private void RequestRegisterInLobbyRpc(RpcParams rpcParams = default)
+    {
+        ulong senderId = rpcParams.Receive.SenderClientId;
+        RegisterPlayerOnServer(senderId);
+
+        if (networkIsMatchStarted.Value && PlayerSpawner.Instance != null)
+        {
+            PlayerSpawner.Instance.SpawnPlayerForClient(senderId);
+        }
+    }
+
 }

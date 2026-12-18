@@ -16,7 +16,7 @@ public class UnityServicesManager : MonoBehaviour
     public event Action<string> OnJoinCodeUpdated;
 
     [SerializeField] private string gameplaySceneName = "FPS-Main";
-    [SerializeField] private int maxPlayers = 10;
+    [SerializeField] private int maxPlayers = 8;
 
     private bool isBusy;
 
@@ -61,13 +61,14 @@ public class UnityServicesManager : MonoBehaviour
             }
 
             await EnsureServicesInitializedAsync();
-
+            // Inside StartHostSession():
             var options = new SessionOptions
             {
                 MaxPlayers = maxPlayers
             }.WithRelayNetwork();
 
             CurrentSession = await MultiplayerService.Instance.CreateSessionAsync(options);
+
             OnJoinCodeUpdated?.Invoke(CurrentJoinCode);
 
             Debug.Log("ONLINE SESSION CREATED | JOIN CODE: " + CurrentJoinCode);
@@ -97,7 +98,7 @@ public class UnityServicesManager : MonoBehaviour
 
         try
         {
-            string joinCode = rawJoinCode?.Trim();
+            string joinCode = rawJoinCode?.Trim().ToUpperInvariant();
 
             if (string.IsNullOrWhiteSpace(joinCode))
             {
@@ -113,7 +114,9 @@ public class UnityServicesManager : MonoBehaviour
 
             await EnsureServicesInitializedAsync();
 
+            // Inside JoinClientSession():
             CurrentSession = await MultiplayerService.Instance.JoinSessionByCodeAsync(joinCode);
+
             OnJoinCodeUpdated?.Invoke(CurrentJoinCode);
 
             Debug.Log("CLIENT: SESSION JOINED | CODE: " + CurrentJoinCode);

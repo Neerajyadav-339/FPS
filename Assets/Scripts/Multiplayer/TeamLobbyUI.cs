@@ -27,6 +27,18 @@ public class TeamLobbyUI : MonoBehaviour
     [Header("Host Controls")]
     [SerializeField] private Button startMatchButton;
 
+    private bool hasHandledMatchStart;
+
+    private void Update()
+    {
+        if (!hasHandledMatchStart &&
+            TeamLobbyManager.Instance != null &&
+            TeamLobbyManager.Instance.IsMatchStarted)
+        {
+            HandleMatchStarted();
+        }
+    }
+
     private void OnEnable()
     {
         TrySubscribe();
@@ -57,29 +69,41 @@ public class TeamLobbyUI : MonoBehaviour
         TeamLobbyManager.Instance.OnMatchStarted -= HandleMatchStarted;
         TeamLobbyManager.Instance.OnMatchStarted += HandleMatchStarted;
     }
-
-    // Wire JoinRedButton OnClick() to this
     public void OnJoinRedClicked()
     {
+        if (NetworkManager.Singleton == null || !NetworkManager.Singleton.IsListening) return;
         TeamLobbyManager.Instance?.RequestSwitchTeamRpc((byte)TeamType.TeamRed);
     }
 
-    // Wire JoinBlueButton OnClick() to this
     public void OnJoinBlueClicked()
     {
+        if (NetworkManager.Singleton == null || !NetworkManager.Singleton.IsListening) return;
         TeamLobbyManager.Instance?.RequestSwitchTeamRpc((byte)TeamType.TeamBlue);
     }
 
-    // Wire StartMatchButton OnClick() to this
     public void OnStartMatchClicked()
     {
+        if (NetworkManager.Singleton == null || !NetworkManager.Singleton.IsListening) return;
         TeamLobbyManager.Instance?.StartMatchAsHost();
     }
 
     private void HandleMatchStarted()
     {
-        if (lobbyPanelRoot != null) lobbyPanelRoot.SetActive(false);
-        if (lobbyCamera != null) lobbyCamera.enabled = false;
+        if (hasHandledMatchStart) return;
+        hasHandledMatchStart = true;
+
+        Debug.Log("LOBBY UI: Match started — closing lobby panel and disabling LobbyCamera.");
+
+        if (lobbyPanelRoot != null)
+            lobbyPanelRoot.SetActive(false);
+        else
+            gameObject.SetActive(false);
+
+        if (lobbyCamera != null)
+        {
+            lobbyCamera.enabled = false;
+            lobbyCamera.gameObject.SetActive(false);
+        }
     }
 
     private void RefreshUI()
@@ -163,4 +187,5 @@ public class TeamLobbyUI : MonoBehaviour
             }
         }
     }
+
 }

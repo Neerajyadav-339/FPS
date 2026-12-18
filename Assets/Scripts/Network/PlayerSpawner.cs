@@ -1,5 +1,7 @@
-using UnityEngine;
+using System;
+using System.Collections.Generic;
 using Unity.Netcode;
+using UnityEngine;
 
 public class PlayerSpawner : MonoBehaviour
 {
@@ -49,12 +51,21 @@ public class PlayerSpawner : MonoBehaviour
         if (NetworkManager.Singleton == null || !NetworkManager.Singleton.IsServer)
             return;
 
-        foreach (ulong clientId in NetworkManager.Singleton.ConnectedClientsIds)
+        List<ulong> clientIds = new List<ulong>(NetworkManager.Singleton.ConnectedClientsIds);
+        Debug.Log($"SERVER: SpawnAllLobbyPlayers called for {clientIds.Count} connected client(s).");
+
+        foreach (ulong clientId in clientIds)
         {
-            SpawnPlayerForClient(clientId);
+            try
+            {
+                SpawnPlayerForClient(clientId);
+            }
+            catch (Exception e)
+            {
+                Debug.LogError($"PlayerSpawner: Failed to spawn Client {clientId}: {e}");
+            }
         }
     }
-
     public void GetSpawnPositionAndRotation(TeamType team, out Vector3 spawnPos, out Quaternion spawnRot)
     {
         if (team == TeamType.TeamRed)
@@ -117,7 +128,9 @@ public class PlayerSpawner : MonoBehaviour
             : TeamType.TeamRed;
 
         if (assignedTeam == TeamType.None)
-            return;
+        {
+            assignedTeam = clientId == NetworkManager.ServerClientId ? TeamType.TeamRed : TeamType.TeamBlue;
+        }
 
         GetSpawnPositionAndRotation(assignedTeam, out Vector3 spawnPos, out Quaternion spawnRot);
 
@@ -132,6 +145,7 @@ public class PlayerSpawner : MonoBehaviour
         }
 
         networkObject.SpawnAsPlayerObject(clientId, destroyWithScene: true);
+        Debug.Log($"SERVER: Spawned Player for Client {clientId} on {assignedTeam} at {spawnPos}");
 
         PlayerTeam playerTeam = playerInstance.GetComponent<PlayerTeam>();
         if (playerTeam != null)

@@ -364,6 +364,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 2859937218326198954, guid: 977882de2846dd2409707035a745efb1, type: 3}
+      propertyPath: maxPlayers
+      value: 8
+      objectReference: {fileID: 0}
     - target: {fileID: 5018847020868012581, guid: 977882de2846dd2409707035a745efb1, type: 3}
       propertyPath: m_LocalPosition.x
       value: 2.92417
@@ -667,6 +671,22 @@ PrefabInstance:
       propertyPath: m_Name
       value: NetworkManager
       objectReference: {fileID: 0}
+    - target: {fileID: 2136837129529391140, guid: 64b67ec22cdeb6c449aabd9679f9da95, type: 3}
+      propertyPath: m_UseWebSockets
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2136837129529391140, guid: 64b67ec22cdeb6c449aabd9679f9da95, type: 3}
+      propertyPath: m_MaxPayloadSize
+      value: 16384
+      objectReference: {fileID: 0}
+    - target: {fileID: 2136837129529391140, guid: 64b67ec22cdeb6c449aabd9679f9da95, type: 3}
+      propertyPath: m_HeartbeatTimeoutMS
+      value: 500
+      objectReference: {fileID: 0}
+    - target: {fileID: 2136837129529391140, guid: 64b67ec22cdeb6c449aabd9679f9da95, type: 3}
+      propertyPath: m_MaxPacketQueueSize
+      value: 512
+      objectReference: {fileID: 0}
     - target: {fileID: 3811690778613722489, guid: 64b67ec22cdeb6c449aabd9679f9da95, type: 3}
       propertyPath: m_LocalPosition.x
       value: 2.92417
@@ -708,8 +728,20 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4979120412737467182, guid: 64b67ec22cdeb6c449aabd9679f9da95, type: 3}
+      propertyPath: LogLevel
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4979120412737467182, guid: 64b67ec22cdeb6c449aabd9679f9da95, type: 3}
       propertyPath: NetworkConfig.PlayerPrefab
       value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 4979120412737467182, guid: 64b67ec22cdeb6c449aabd9679f9da95, type: 3}
+      propertyPath: NetworkConfig.ConnectionApproval
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4979120412737467182, guid: 64b67ec22cdeb6c449aabd9679f9da95, type: 3}
+      propertyPath: NetworkConfig.ClientConnectionBufferTimeout
+      value: 30
       objectReference: {fileID: 0}
     - target: {fileID: 4979120412737467182, guid: 64b67ec22cdeb6c449aabd9679f9da95, type: 3}
       propertyPath: NetworkConfig.Prefabs.NetworkPrefabsLists.Array.size

@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.Serialization;
 using Unity.Netcode;
 
 public enum TeamType : byte
@@ -34,8 +35,10 @@ public class TeamLobbyManager : NetworkBehaviour
 
     [Header("Team Rules")]
     [SerializeField] private int maxPlayersPerTeam = 4;
-    [Tooltip("Lets you test alone in the Unity Editor (1v0). Uncheck for strict VS matches.")]
-    [SerializeField] private bool allowSoloTestInEditor = true;
+
+    [FormerlySerializedAs("allowSoloTestInEditor")]
+    [Tooltip("Lets a single player start solo (1v0) for Unity Play / Editor testing. Uncheck to require at least 1v1.")]
+    [SerializeField] private bool allowSoloMatch = true;
 
     private NetworkList<LobbyPlayerState> lobbyPlayers;
 
@@ -86,7 +89,6 @@ public class TeamLobbyManager : NetworkBehaviour
         {
             RequestRegisterInLobbyRpc();
         }
-
 
         OnLobbyUpdated?.Invoke();
         if (networkIsMatchStarted.Value)
@@ -251,10 +253,8 @@ public class TeamLobbyManager : NetworkBehaviour
 
         GetTeamCounts(out int redCount, out int blueCount);
 
-#if UNITY_EDITOR
-        if (allowSoloTestInEditor && (redCount + blueCount) >= 1)
+        if (allowSoloMatch && (redCount + blueCount) >= 1)
             return true;
-#endif
 
         return redCount >= 1 && blueCount >= 1;
     }
@@ -278,8 +278,6 @@ public class TeamLobbyManager : NetworkBehaviour
     {
         OnMatchStarted?.Invoke();
     }
-
-
 
     // =========================================================
     // QUERIES & HELPERS
@@ -346,6 +344,7 @@ public class TeamLobbyManager : NetworkBehaviour
             OnMatchStarted?.Invoke();
         }
     }
+
     [Rpc(SendTo.Server)]
     private void RequestRegisterInLobbyRpc(RpcParams rpcParams = default)
     {
@@ -357,5 +356,4 @@ public class TeamLobbyManager : NetworkBehaviour
             PlayerSpawner.Instance.SpawnPlayerForClient(senderId);
         }
     }
-
 }

@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using Unity.Netcode;
+using Unity.Netcode.Transports.UTP;
 using Unity.Services.Core;
 using Unity.Services.Authentication;
 using Unity.Services.Multiplayer;
@@ -18,6 +19,10 @@ public class UnityServicesManager : MonoBehaviour
     [SerializeField] private string gameplaySceneName = "FPS-Main";
     [SerializeField] private int maxPlayers = 8;
 
+    [Header("Transport Protocol")]
+    [Tooltip("Keep ON for WebGL / Unity Play (and when joining WebGL from Editor). Turn OFF for native UDP/DTLS on Android.")]
+    [SerializeField] private bool useWebSockets = true;
+
     private bool isBusy;
 
     private void Awake()
@@ -30,6 +35,29 @@ public class UnityServicesManager : MonoBehaviour
 
         Instance = this;
         DontDestroyOnLoad(gameObject);
+    }
+
+    private bool ShouldUseWebSockets()
+    {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        return true;
+#else
+        return useWebSockets;
+#endif
+    }
+
+    private void ConfigureTransportProtocol(bool enableWebSockets)
+    {
+        if (NetworkManager.Singleton == null) return;
+
+        UnityTransport transport =
+            NetworkManager.Singleton.NetworkConfig?.NetworkTransport as UnityTransport ??
+            NetworkManager.Singleton.GetComponent<UnityTransport>();
+
+        if (transport != null)
+        {
+            transport.UseWebSockets = enableWebSockets;
+        }
     }
 
     private async Task EnsureServicesInitializedAsync()
@@ -61,14 +89,21 @@ public class UnityServicesManager : MonoBehaviour
             }
 
             await EnsureServicesInitializedAsync();
-            // Inside StartHostSession():
+
+            bool wss = ShouldUseWebSockets();
+            ConfigureTransportProtocol(wss);
+
             var options = new SessionOptions
             {
                 MaxPlayers = maxPlayers
             }.WithRelayNetwork();
 
-            CurrentSession = await MultiplayerService.Instance.CreateSessionAsync(options);
+            if (wss)
+            {
+                options = options.WithNetworkOptions(new NetworkOptions { RelayProtocol = RelayProtocol.WSS });
+            }
 
+            CurrentSession = await MultiplayerService.Instance.CreateSessionAsync(options);
             OnJoinCodeUpdated?.Invoke(CurrentJoinCode);
 
             Debug.Log("ONLINE SESSION CREATED | JOIN CODE: " + CurrentJoinCode);
@@ -114,8 +149,20 @@ public class UnityServicesManager : MonoBehaviour
 
             await EnsureServicesInitializedAsync();
 
-            // Inside JoinClientSession():
-            CurrentSession = await MultiplayerService.Instance.JoinSessionByCodeAsync(joinCode);
+            bool wss = ShouldUseWebSockets();
+            ConfigureTransportProtocol(wss);
+
+            if (wss)
+            {
+                var joinOptions = new JoinSessionOptions()
+                    .WithNetworkOptions(new NetworkOptions { RelayProtocol = RelayProtocol.WSS });
+
+                CurrentSession = await MultiplayerService.Instance.JoinSessionByCodeAsync(joinCode, joinOptions);
+            }
+            else
+            {
+                CurrentSession = await MultiplayerService.Instance.JoinSessionByCodeAsync(joinCode);
+            }
 
             OnJoinCodeUpdated?.Invoke(CurrentJoinCode);
 

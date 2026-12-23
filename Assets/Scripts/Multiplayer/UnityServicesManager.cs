@@ -64,12 +64,14 @@ public class UnityServicesManager : MonoBehaviour
     {
         if (UnityServices.State != ServicesInitializationState.Initialized)
         {
+            LoadingScreenManager.Instance?.UpdateStatus("Initializing Multiplayer Services", 0.2f);
             await UnityServices.InitializeAsync();
             Debug.Log("UNITY SERVICES INITIALIZED");
         }
 
         if (!AuthenticationService.Instance.IsSignedIn)
         {
+            LoadingScreenManager.Instance?.UpdateStatus("Signing In", 0.4f);
             await AuthenticationService.Instance.SignInAnonymouslyAsync();
             Debug.Log("AUTHENTICATION SUCCESS");
         }
@@ -85,13 +87,18 @@ public class UnityServicesManager : MonoBehaviour
             if (NetworkManager.Singleton == null)
             {
                 Debug.LogError("HOST ERROR: NetworkManager is missing in Start-Menu scene!");
+                LoadingScreenManager.Instance?.ShowErrorAndHide("NetworkManager missing in Start-Menu.");
                 return;
             }
+
+            LoadingScreenManager.Instance?.Show("Starting Match", 0.1f);
 
             await EnsureServicesInitializedAsync();
 
             bool wss = ShouldUseWebSockets();
             ConfigureTransportProtocol(wss);
+
+            LoadingScreenManager.Instance?.UpdateStatus("Creating Room & Relay Server", 0.65f);
 
             var options = new SessionOptions
             {
@@ -111,14 +118,17 @@ public class UnityServicesManager : MonoBehaviour
             if (NetworkManager.Singleton.SceneManager == null)
             {
                 Debug.LogError("HOST ERROR: Enable Scene Management is turned OFF on NetworkManager!");
+                LoadingScreenManager.Instance?.ShowErrorAndHide("Scene Management is disabled on NetworkManager.");
                 return;
             }
 
+            LoadingScreenManager.Instance?.UpdateStatus($"Loading Arena (Code: {CurrentJoinCode})", 0.88f);
             NetworkManager.Singleton.SceneManager.LoadScene(gameplaySceneName, LoadSceneMode.Single);
         }
         catch (Exception e)
         {
             Debug.LogError("HOST SESSION ERROR: " + e);
+            LoadingScreenManager.Instance?.ShowErrorAndHide(GetFriendlyErrorMessage(e, isHost: true));
         }
         finally
         {
@@ -138,19 +148,25 @@ public class UnityServicesManager : MonoBehaviour
             if (string.IsNullOrWhiteSpace(joinCode))
             {
                 Debug.LogError("CLIENT: JOIN CODE IS EMPTY");
+                LoadingScreenManager.Instance?.ShowErrorAndHide("Please enter a room code.", 1.6f);
                 return;
             }
 
             if (NetworkManager.Singleton == null)
             {
                 Debug.LogError("CLIENT ERROR: NetworkManager is missing in Start-Menu scene!");
+                LoadingScreenManager.Instance?.ShowErrorAndHide("NetworkManager missing in Start-Menu.");
                 return;
             }
+
+            LoadingScreenManager.Instance?.Show($"Connecting to Room {joinCode}", 0.1f);
 
             await EnsureServicesInitializedAsync();
 
             bool wss = ShouldUseWebSockets();
             ConfigureTransportProtocol(wss);
+
+            LoadingScreenManager.Instance?.UpdateStatus($"Joining Room {joinCode}", 0.65f);
 
             if (wss)
             {
@@ -165,12 +181,18 @@ public class UnityServicesManager : MonoBehaviour
             }
 
             OnJoinCodeUpdated?.Invoke(CurrentJoinCode);
-
             Debug.Log("CLIENT: SESSION JOINED | CODE: " + CurrentJoinCode);
+
+            // Safety net in case scene already finished syncing before JoinSessionByCodeAsync returned
+            if (SceneManager.GetActiveScene().name == gameplaySceneName)
+            {
+                LoadingScreenManager.Instance?.Hide(0.2f);
+            }
         }
         catch (Exception e)
         {
             Debug.LogError("CLIENT: JOIN ERROR: " + e);
+            LoadingScreenManager.Instance?.ShowErrorAndHide(GetFriendlyErrorMessage(e, isHost: false));
         }
         finally
         {
@@ -180,6 +202,8 @@ public class UnityServicesManager : MonoBehaviour
 
     public async void LeaveSessionAndReturnToMenu()
     {
+        LoadingScreenManager.Instance?.Show("Returning to Menu", 0.4f);
+
         try
         {
             if (CurrentSession != null)
@@ -201,5 +225,23 @@ public class UnityServicesManager : MonoBehaviour
         }
 
         SceneManager.LoadScene(0);
+    }
+
+    private string GetFriendlyErrorMessage(Exception e, bool isHost)
+    {
+        string msg = e?.Message?.ToLowerInvariant() ?? string.Empty;
+
+        if (msg.Contains("not found") || msg.Contains("404") || msg.Contains("invalid"))
+            return "Room code not found. Double-check the code.";
+
+        if (msg.Contains("full"))
+            return "Room is full (max 8 players).";
+
+        if (msg.Contains("network") || msg.Contains("timeout") || msg.Contains("cancel"))
+            return "Connection timed out. Check your internet and try again.";
+
+        return isHost
+            ? "Failed to create match. Please try again."
+            : "Failed to join match. Please try again.";
     }
 }

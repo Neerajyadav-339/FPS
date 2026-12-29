@@ -1,20 +1,24 @@
+using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using Unity.Netcode;
+
+[Serializable]
+public class WeaponSpawnGroup
+{
+    public string label = "Weapon";
+    public bool isEnabled = true;
+    public GameObject weaponPrefab;
+    public Transform[] spawnPoints;
+}
 
 public class WeaponSpawner : MonoBehaviour
 {
     public static WeaponSpawner Instance { get; private set; }
 
-    [Header("Weapon Prefabs (Must Be in DefaultNetworkPrefabs)")]
-    [SerializeField] private GameObject akPrefab;
-    [SerializeField] private GameObject shotgunPrefab;
-    [SerializeField] private GameObject uziPrefab;
-
-    [Header("Map Spawn Points")]
-    [SerializeField] private Transform[] akSpawnPoints;
-    [SerializeField] private Transform[] shotgunSpawnPoints;
-    [SerializeField] private Transform[] uziSpawnPoints;
+    [Header("Weapon Spawn Groups (All Prefabs Must Be in DefaultNetworkPrefabs)")]
+    [SerializeField] private List<WeaponSpawnGroup> weaponGroups = new List<WeaponSpawnGroup>();
 
     [Header("Ground Snap & Network Pacing")]
     [SerializeField] private float groundClearance = 0.25f;
@@ -46,12 +50,13 @@ public class WeaponSpawner : MonoBehaviour
 
     private IEnumerator SpawnAllWeaponsRoutine()
     {
-        // Let player spawns go out cleanly first
         yield return new WaitForSeconds(0.15f);
 
-        yield return StartCoroutine(SpawnGroupRoutine(akPrefab, akSpawnPoints));
-        yield return StartCoroutine(SpawnGroupRoutine(shotgunPrefab, shotgunSpawnPoints));
-        yield return StartCoroutine(SpawnGroupRoutine(uziPrefab, uziSpawnPoints));
+        foreach (WeaponSpawnGroup group in weaponGroups)
+        {
+            if (group == null || !group.isEnabled) continue;
+            yield return StartCoroutine(SpawnGroupRoutine(group.weaponPrefab, group.spawnPoints));
+        }
     }
 
     private IEnumerator SpawnGroupRoutine(GameObject prefab, Transform[] points)

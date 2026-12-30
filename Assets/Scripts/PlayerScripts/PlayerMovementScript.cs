@@ -1,8 +1,13 @@
+using System;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using Unity.Netcode;
 
 public class PlayerMovementScript : NetworkBehaviour
 {
+    public static PlayerMovementScript LocalInstance { get; private set; }
+    public static event Action<bool> OnAutoRunChanged;
+
     private InputSystem_Actions playerControlles;
     public Animator playerAnimection;
     public float moveSpeed = 5f;
@@ -13,6 +18,18 @@ public class PlayerMovementScript : NetworkBehaviour
     public bool isCrouching = false;
     public bool isStanding = true;
     public bool isProne = false;
+
+    [Header("Mobile Joystick Sprint & Auto-Run")]
+    [Tooltip("How far out the joystick must be pushed (0 to 1) to trigger sprint automatically.")]
+    [SerializeField, Range(0.75f, 0.99f)] private float joystickSprintMagnitude = 0.92f;
+    [Tooltip("Minimum forward (Y) input so sideways or backward movement doesn't trigger sprint.")]
+    [SerializeField, Range(0.5f, 0.95f)] private float joystickSprintForwardMin = 0.80f;
+    [Tooltip("Pulling the joystick backward past this value cancels Auto-Run.")]
+    [SerializeField, Range(-0.8f, -0.1f)] private float cancelAutoRunBackwardY = -0.25f;
+
+    private bool isAutoRunning;
+    public bool IsAutoRunning => isAutoRunning;
+    public bool IsSprinting { get; private set; }
 
     private int jumpHash;
     private int speedHash;
@@ -41,8 +58,10 @@ public class PlayerMovementScript : NetworkBehaviour
     {
         if (IsOwner)
         {
+            LocalInstance = this;
             playerControlles.Enable();
             if (playerRB != null) playerRB.isKinematic = false;
+            SetAutoRun(false);
         }
         else
         {
@@ -55,14 +74,51 @@ public class PlayerMovementScript : NetworkBehaviour
     {
         if (IsOwner)
         {
+            SetAutoRun(false);
+            IsSprinting = false;
             playerControlles.Disable();
+            if (LocalInstance == this) LocalInstance = null;
         }
     }
 
     public override void OnDestroy()
     {
         base.OnDestroy();
+        if (LocalInstance == this) LocalInstance = null;
         playerControlles?.Dispose();
+    }
+
+    // Called by the mobile Sprint UI button
+    public void ToggleAutoRun()
+    {
+        if (!IsOwner) return;
+
+        if (!isAutoRunning)
+        {
+            // Automatically stand up if currently crouching or prone
+            if (!isStanding)
+            {
+                SetStance(standing: true, crouching: false, prone: false);
+            }
+            SetAutoRun(true);
+        }
+        else
+        {
+            SetAutoRun(false);
+        }
+    }
+
+    public void StopAutoRun()
+    {
+        if (!IsOwner) return;
+        SetAutoRun(false);
+    }
+
+    private void SetAutoRun(bool active)
+    {
+        if (isAutoRunning == active) return;
+        isAutoRunning = active;
+        OnAutoRunChanged?.Invoke(isAutoRunning);
     }
 
     private void Update()
@@ -70,28 +126,52 @@ public class PlayerMovementScript : NetworkBehaviour
         if (!IsOwner)
             return;
 
-        Vector2 playerInput = playerControlles.Player.Move.ReadValue<Vector2>();
+        InputAction moveAction = playerControlles.Player.Move;
+        Vector2 rawInput = moveAction.ReadValue<Vector2>();
 
         HandleStanceInputs();
 
+        // Cancel Auto-Run if player pulls joystick backward or enters crouch/prone
+        if (isAutoRunning && (rawInput.y < cancelAutoRunBackwardY || !isStanding))
+        {
+            SetAutoRun(false);
+        }
+
+        // Only treat virtual joystick / gamepad as analog (keeps PC WASD walking normally)
+        bool isAnalogStick = moveAction.activeControl != null &&
+                             !(moveAction.activeControl.device is Keyboard);
+
+        bool joystickMaxSprint = isAnalogStick &&
+                                 rawInput.magnitude >= joystickSprintMagnitude &&
+                                 rawInput.y >= joystickSprintForwardMin;
+
+        bool keyboardSprint = playerControlles.Player.Sprint.IsPressed() &&
+                              rawInput.sqrMagnitude > 0.01f;
+
+        Vector2 finalInput = isAutoRunning
+            ? new Vector2(rawInput.x, 1f).normalized
+            : rawInput;
+
+        IsSprinting = isStanding && (isAutoRunning || joystickMaxSprint || keyboardSprint);
+
         if (isStanding)
         {
-            if (playerControlles.Player.Sprint.IsPressed() && playerInput.sqrMagnitude > 0.01f)
+            if (IsSprinting)
             {
-                PSprint(playerInput);
+                PSprint(finalInput);
             }
             else
             {
-                CharMovement(playerInput);
+                CharMovement(finalInput);
             }
         }
         else if (isCrouching)
         {
-            CrouchWalk(playerInput);
+            CrouchWalk(rawInput);
         }
         else if (isProne)
         {
-            ProneMovement(playerInput);
+            ProneMovement(rawInput);
         }
 
         // Keep stance animator parameters synced every frame
@@ -152,6 +232,11 @@ public class PlayerMovementScript : NetworkBehaviour
         isStanding = standing;
         isCrouching = crouching;
         isProne = prone;
+
+        if (!standing)
+        {
+            SetAutoRun(false);
+        }
     }
 
     public virtual void CharMovement(Vector2 playerInput)

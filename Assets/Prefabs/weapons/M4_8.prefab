@@ -534,7 +534,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AssaultRifle
   ShowTopMostFoldoutHeaderGroup: 1
   weaponName: 
-  weaponIcon: {fileID: -1796865175, guid: 6be6d388ed6abac4c8c71d68b8db10e7, type: 3}
+  weaponIcon: {fileID: 1084903374, guid: 4dbcd262f19d04048b3b2746432198e6, type: 3}
   damage: 30
   fireRate: 0.1
   magazineSize: 40

@@ -69,7 +69,7 @@ AnimatorStateMachine:
     m_Position: {x: -924.9552, y: -88.36487, z: 0}
   - serializedVersion: 1
     m_State: {fileID: -5240645859253958356}
-    m_Position: {x: 500, y: -210, z: 0}
+    m_Position: {x: 540, y: -140, z: 0}
   - serializedVersion: 1
     m_State: {fileID: 712281730996721003}
     m_Position: {x: 1005.0448, y: -338.36487, z: 0}
@@ -294,7 +294,7 @@ AnimatorStateTransition:
   m_Mute: 0
   m_IsExit: 0
   serializedVersion: 3
-  m_TransitionDuration: 0.25
+  m_TransitionDuration: 0.45359364
   m_TransitionOffset: 0
   m_ExitTime: 0.67391306
   m_HasExitTime: 0
@@ -363,7 +363,7 @@ AnimatorState:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: Crouch Run
-  m_Speed: 4
+  m_Speed: 1
   m_CycleOffset: 0
   m_Transitions:
   - {fileID: 3418835156083607284}
@@ -1316,12 +1316,12 @@ AnimatorStateTransition:
   m_Conditions:
   - m_ConditionMode: 3
     m_ConditionEvent: Speed_f
-    m_EventTreshold: 1.5
-  - m_ConditionMode: 1
-    m_ConditionEvent: Crouch_b
-    m_EventTreshold: 0
+    m_EventTreshold: 0.99
   - m_ConditionMode: 2
     m_ConditionEvent: Static_b
+    m_EventTreshold: 0
+  - m_ConditionMode: 1
+    m_ConditionEvent: Crouch_b
     m_EventTreshold: 0
   m_DstStateMachine: {fileID: 0}
   m_DstState: {fileID: -7108465283419717145}
@@ -1919,7 +1919,7 @@ AnimatorStateMachine:
   m_ChildStates:
   - serializedVersion: 1
     m_State: {fileID: -4710851888962957512}
-    m_Position: {x: -280, y: 310, z: 0}
+    m_Position: {x: -270, y: 350, z: 0}
   - serializedVersion: 1
     m_State: {fileID: 4098555318898296356}
     m_Position: {x: -300, y: 190, z: 0}
@@ -2180,7 +2180,7 @@ AnimatorStateMachine:
     m_Position: {x: 620, y: 300, z: 0}
   - serializedVersion: 1
     m_State: {fileID: 8160228429834141364}
-    m_Position: {x: 610, y: 410, z: 0}
+    m_Position: {x: 620, y: 420, z: 0}
   m_ChildStateMachines: []
   m_AnyStateTransitions: []
   m_EntryTransitions: []
@@ -2475,7 +2475,7 @@ AnimatorStateTransition:
   m_Conditions:
   - m_ConditionMode: 4
     m_ConditionEvent: Speed_f
-    m_EventTreshold: 1.5
+    m_EventTreshold: 0.5
   m_DstStateMachine: {fileID: 0}
   m_DstState: {fileID: -3568508046438751339}
   m_Solo: 0

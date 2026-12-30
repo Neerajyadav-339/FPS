@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 90aaa4155164fba409099dc8b4a705e4
+guid: 7cebeee5b62842a4993aac8a3cf4c41b
 TextureImporter:
   internalIDToNameTable: []
   externalObjects: {}
@@ -123,13 +123,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Sensitivity_Slider_0
+      name: AK-9000_0
       rect:
         serializedVersion: 2
-        x: 0
-        y: 0
-        width: 408
-        height: 49
+        x: 13
+        y: 6
+        width: 1018
+        height: 205
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -138,8 +138,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 76163317593aa8540b8ac22b1a2dfd37
-      internalID: -405230577
+      spriteID: 4a963ae710c1de743ba814db6aa4cee1
+      internalID: 723548508
       vertices: []
       indices: 
       edges: []
@@ -148,7 +148,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: e54fed7323cbfd14cbb0cbe655814ece
+    spriteID: ff2aee7b6b06a7848b4cdb8648a4d5a3
     internalID: 0
     vertices: []
     indices: 
@@ -160,7 +160,7 @@ TextureImporter:
       - key: SpriteEditor.SliceSettings
         value: '{"sliceOnImport":false,"gridCellCount":{"x":1.0,"y":1.0},"gridSpriteSize":{"x":64.0,"y":64.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":0,"keepEmptyRects":false,"isAlternate":false}'
     nameFileIdTable:
-      Sensitivity_Slider_0: -405230577
+      AK-9000_0: 723548508
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
